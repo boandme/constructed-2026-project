@@ -15,6 +15,8 @@ const IDEAS = [
   { key: "second", label: "A second test updates from the first result" },
 ];
 
+/** "has the cancer" -> "have the cancer", "is infected" -> "are infected" (for plural subjects). */
+const plural = (c: string) => c.replace(/^has /, "have ").replace(/^is /, "are ");
 const pct = (x: number) => (x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);
 
 export function Learn() {
@@ -81,14 +83,14 @@ export function Learn() {
     const f = s.twist ? resp.second! : resp.frequencies;
     const pos = Number(countPos), tru = Number(countTrue);
     if (pos !== f.positives) return setCountMsg(`Not quite. Count every dot that tested positive (red and orange). There are ${f.tp} red and ${f.fp} orange.`);
-    if (tru !== f.tp) return setCountMsg(`${pos} positives is right. How many of those are red (really ${s.condition})?`);
+    if (tru !== f.tp) return setCountMsg(`${pos} positives is right. How many of those are red (really ${plural(s.condition)})?`);
     setCountMsg(null);
     setCounted(true);
   }
   const f = resp ? (s.twist ? resp.second! : resp.frequencies) : null;
   const explanations = [
     { key: "right", text: s.twist ? "The first positive raises the chance; the second positive starts from that higher chance and raises it again." : "Most positives come from the much bigger group without the condition, so true positives are only a fraction of all positives." },
-    { key: "inverse", text: `The test catches ${pct(s.sens)} of people who ${s.condition}, so a positive means a ${pct(s.sens)} chance.` },
+    { key: "inverse", text: `The test catches ${pct(s.sens)} of people who ${plural(s.condition)}, so a positive means a ${pct(s.sens)} chance.` },
     { key: "accuracy", text: "The test is accurate, so a positive result is almost always right." },
   ];
 
@@ -137,7 +139,7 @@ export function Learn() {
                     <input id="cp" inputMode="numeric" className="field tabular" value={countPos} onChange={(e) => setCountPos(e.target.value)} />
                   </div>
                   <div>
-                    <label className="label" htmlFor="ct">How many of them really {s.condition.replace(/^(has|is) /, "have it")}?</label>
+                    <label className="label" htmlFor="ct">How many of them really {plural(s.condition)}?</label>
                     <input id="ct" inputMode="numeric" className="field tabular" value={countTrue} onChange={(e) => setCountTrue(e.target.value)} />
                   </div>
                   <button className="btn btn-primary" onClick={checkCounts}>Check my counts</button>
@@ -145,7 +147,7 @@ export function Learn() {
                 </div>
               ) : (
                 <p className="rounded-lg bg-paper px-4 py-3 text-lg" role="status">
-                  <strong className="tabular">{f.tp}</strong> of the <strong className="tabular">{f.positives}</strong> positives really {s.condition.replace(/^(has|is) /, "have it")}: about <strong className="tabular text-brand">{pct(resp.diagnosis.truth)}</strong>.
+                  <strong className="tabular">{f.tp}</strong> of the <strong className="tabular">{f.positives}</strong> positives really {plural(s.condition)}: about <strong className="tabular text-brand">{pct(resp.diagnosis.truth)}</strong>.
                   {!resp.diagnosis.correct && ` Your gut said ${guess}%.`}
                 </p>
               )}
