@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { afterSecondPositive, naturalFrequencies, npv, ppv } from "@/lib/bayes";
+import { diagnose, separable, SIGNATURES } from "@/lib/misconceptions";
+import { SCENARIOS } from "@/lib/scenarios";
+
+const screening = SCENARIOS.find((s) => s.key === "screening")!;
+
+describe("Bayes", () => {
+  it("computes PPV for the classic screening problem (about 9%)", () => {
+    expect(ppv(screening)).toBeCloseTo(0.009 / (0.009 + 0.0891), 10);
+    expect(ppv(screening)).toBeGreaterThan(0.09);
+    expect(ppv(screening)).toBeLessThan(0.093);
+  });
+  it("natural frequencies add up and match PPV", () => {
+    const f = naturalFrequencies(screening);
+    expect(f.sick + f.well).toBe(1000);
+    expect(f.tp + f.fn).toBe(f.sick);
+    expect(f.fp + f.tn).toBe(f.well);
+    expect(f).toMatchObject({ sick: 10, tp: 9, fp: 89 });
+    expect(f.ppvCounted).toBeCloseTo(ppv(screening), 2);
+  });
+  it("NPV is high when the condition is rare, and PPV rises with prevalence", () => {
+    expect(npv(screening)).toBeGreaterThan(0.99);
+    expect(ppv({ ...screening, prev: 0.2 })).toBeGreaterThan(ppv(screening));
+  });
+  it("a second independent positive updates from the first posterior", () => {
+    expect(afterSecondPositive(screening)).toBeCloseTo(ppv({ ...screening, prev: ppv(screening) }), 12);
+    expect(afterSecondPositive(screening)).toBeGreaterThan(0.45);
+  });
+});
+
+describe("misconception diagnosis", () => {
+  it("recognises each misconception's signature answer", () => {
+    expect(diagnose(screening, 0.9).key).toBe("inverse");
+    expect(diagnose(screening, 0.091).key).toBe("correct");
+    expect(diagnose(screening, 0.01).key).toBe("base-rate");
+    expect(diagnose(screening, 0.009).key).not.toBe("correct");
+    expect(diagnose(screening, 0.5).key).toBe("unclassified");
+  });
+  it("teaching scenarios keep the signatures apart (except where they coincide by definition)", () => {
+    for (const s of SCENARIOS.filter((x) => !x.twist && x.key !== "spam")) {
+      const vals = SIGNATURES.filter((g) => ["correct", "inverse", "base-rate"].includes(g.key)).map((g) => g.value(s));
+      expect(Math.abs(vals[0] - vals[1])).toBeGreaterThan(0.1);
+    }
+    expect(typeof separable(screening)).toBe("boolean");
+  });
+});

@@ -1,0 +1,205 @@
+"use client";
+import { useMemo, useState } from "react";
+import { IconArray, Legend, Tree, type Freq } from "./IconArray";
+import { SCENARIOS } from "@/lib/scenarios";
+
+interface Diag { key: string; name: string; feedback: string; correct: boolean; truth: number; error: number }
+interface Resp { ok: true; diagnosis: Diag; frequencies: Freq; second?: Freq }
+type Stage = "predict" | "observe" | "explain" | "done";
+
+const IDEAS = [
+  { key: "inverse", label: "The chance of a positive if you have it isn't the chance you have it if you're positive" },
+  { key: "base-rate", label: "How common the condition is matters" },
+  { key: "joint", label: "Divide by everyone who tested positive" },
+  { key: "one-minus-fpr", label: "A small false-positive rate can still mean many false positives" },
+  { key: "second", label: "A second test updates from the first result" },
+];
+
+const pct = (x: number) => (x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);
+
+export function Learn() {
+  const [i, setI] = useState(0);
+  const [stage, setStage] = useState<Stage>("predict");
+  const [guess, setGuess] = useState(50);
+  const [resp, setResp] = useState<Resp | null>(null);
+  const [countPos, setCountPos] = useState("");
+  const [countTrue, setCountTrue] = useState("");
+  const [countMsg, setCountMsg] = useState<string | null>(null);
+  const [counted, setCounted] = useState(false);
+  const [explain, setExplain] = useState<string | null>(null);
+  const [history, setHistory] = useState<{ key: string; domain: string; diag: string; correct: boolean }[]>([]);
+  const s = SCENARIOS[i % SCENARIOS.length];
+
+  const ideaState = useMemo(() => {
+    const m: Record<string, "unseen" | "shaky" | "solid"> = {};
+    for (const idea of IDEAS) m[idea.key] = "unseen";
+    for (const h of history) {
+      if (!h.correct) {
+        if (h.diag in m) m[h.diag] = "shaky";
+        if (h.key === "second") m.second = "shaky";
+      }
+    }
+    // an idea becomes solid after two later correct first-try answers in different domains
+    const corrects = history.filter((h) => h.correct);
+    const domains = new Set(corrects.map((h) => h.domain));
+    for (const k of Object.keys(m)) {
+      if (k === "second") {
+        if (history.some((h) => h.key === "second" && h.correct)) m.second = "solid";
+        continue;
+      }
+      if (domains.size >= 2 && corrects.length >= 2) m[k] = m[k] === "unseen" || m[k] === "shaky" ? "solid" : m[k];
+    }
+    return m;
+  }, [history]);
+  const streak = (() => {
+    let n = 0;
+    for (let k = history.length - 1; k >= 0 && history[k].correct; k--) n++;
+    return n;
+  })();
+  const mastered = streak >= 2 && new Set(history.slice(-2).map((h) => h.domain)).size >= 2;
+
+  async function submit() {
+    const r = await fetch("/api/diagnose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario: s.key, answer: guess / 100 }) }).then((x) => x.json());
+    if (!r.ok) return;
+    setResp(r);
+    setHistory((h) => [...h, { key: s.key, domain: s.domain, diag: r.diagnosis.key, correct: r.diagnosis.correct }]);
+    setStage("observe");
+  }
+  function next() {
+    setI(i + 1);
+    setStage("predict");
+    setGuess(50);
+    setResp(null);
+    setCountPos("");
+    setCountTrue("");
+    setCountMsg(null);
+    setCounted(false);
+    setExplain(null);
+  }
+  function checkCounts() {
+    if (!resp) return;
+    const f = s.twist ? resp.second! : resp.frequencies;
+    const pos = Number(countPos), tru = Number(countTrue);
+    if (pos !== f.positives) return setCountMsg(`Not quite. Count every dot that tested positive (red and orange). There are ${f.tp} red and ${f.fp} orange.`);
+    if (tru !== f.tp) return setCountMsg(`${pos} positives is right. How many of those are red (really ${s.condition})?`);
+    setCountMsg(null);
+    setCounted(true);
+  }
+  const f = resp ? (s.twist ? resp.second! : resp.frequencies) : null;
+  const explanations = [
+    { key: "right", text: s.twist ? "The first positive raises the chance; the second positive starts from that higher chance and raises it again." : "Most positives come from the much bigger group without the condition, so true positives are only a fraction of all positives." },
+    { key: "inverse", text: `The test catches ${pct(s.sens)} of people who ${s.condition}, so a positive means a ${pct(s.sens)} chance.` },
+    { key: "accuracy", text: "The test is accurate, so a positive result is almost always right." },
+  ];
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-4">
+      <div className="space-y-5 lg:col-span-3">
+        <div className="card p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Problem {i + 1} · {s.domain}</p>
+          <h2 className="mt-1 text-2xl font-semibold">{s.title}</h2>
+          <p className="mt-3 text-lg leading-relaxed">{s.story}</p>
+          <p className="mt-2 text-xs text-muted">Numbers are illustrative, chosen for learning, not the performance of a real product.</p>
+        </div>
+
+        {stage === "predict" && (
+          <div className="card space-y-4 p-5">
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand">1 · Predict</p>
+            <label htmlFor="guess" className="block text-lg font-medium">
+              {s.twist ? `After two positive results, what is the chance this person ${s.condition}?` : `Someone gets a positive ${s.test}. What is the chance they ${s.condition}?`}
+            </label>
+            <div className="flex items-center gap-4">
+              <input id="guess" type="range" min={0} max={100} step={0.5} value={guess} onChange={(e) => setGuess(Number(e.target.value))} className="w-full accent-[#7c3aed]" />
+              <input aria-label="Your estimate in percent" type="number" min={0} max={100} step={0.5} value={guess} onChange={(e) => setGuess(Math.min(100, Math.max(0, Number(e.target.value))))} className="field !w-24 text-right text-lg tabular" />
+              <span className="text-lg">%</span>
+            </div>
+            <p className="text-sm text-muted">Go with your gut. A wrong guess is more useful than a lucky one, because it shows which idea to work on.</p>
+            <button className="btn btn-primary !px-6 !py-3 text-base" onClick={submit}>Lock in my prediction</button>
+          </div>
+        )}
+
+        {stage !== "predict" && resp && f && (
+          <>
+            <div className={`rounded-xl border px-5 py-4 ${resp.diagnosis.correct ? "border-sage/40 bg-sage-soft" : "border-brand/30 bg-brand-soft"}`}>
+              <p className="text-sm font-semibold">You said {guess}%. {resp.diagnosis.correct ? "That's it." : `What that suggests: ${resp.diagnosis.name.toLowerCase()}.`}</p>
+              <p className="mt-1">{resp.diagnosis.feedback}</p>
+            </div>
+            <div className="card space-y-4 p-5">
+              <p className="text-sm font-semibold uppercase tracking-wide text-brand">2 · Observe: count the people</p>
+              <p>{s.twist ? `Take only the ${resp.frequencies.positives} people who tested positive the first time, and test them again:` : `Imagine ${f.N} people like this.`}</p>
+              <Tree f={f} condition={s.condition.replace(/^(has|is) /, "")} />
+              <IconArray f={f} onlyPositives={counted} cols={f.N > 200 ? 50 : 20} />
+              <Legend f={f} />
+              {!counted ? (
+                <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+                  <div>
+                    <label className="label" htmlFor="cp">How many test positive?</label>
+                    <input id="cp" inputMode="numeric" className="field tabular" value={countPos} onChange={(e) => setCountPos(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="ct">How many of them really {s.condition.replace(/^(has|is) /, "have it")}?</label>
+                    <input id="ct" inputMode="numeric" className="field tabular" value={countTrue} onChange={(e) => setCountTrue(e.target.value)} />
+                  </div>
+                  <button className="btn btn-primary" onClick={checkCounts}>Check my counts</button>
+                  {countMsg && <p role="status" className="text-sm text-warn sm:col-span-3">{countMsg}</p>}
+                </div>
+              ) : (
+                <p className="rounded-lg bg-paper px-4 py-3 text-lg" role="status">
+                  <strong className="tabular">{f.tp}</strong> of the <strong className="tabular">{f.positives}</strong> positives really {s.condition.replace(/^(has|is) /, "have it")}: about <strong className="tabular text-brand">{pct(resp.diagnosis.truth)}</strong>.
+                  {!resp.diagnosis.correct && ` Your gut said ${guess}%.`}
+                </p>
+              )}
+              {counted && stage === "observe" && <button className="btn btn-primary" onClick={() => setStage("explain")}>Next: explain it</button>}
+            </div>
+            {(stage === "explain" || stage === "done") && (
+              <div className="card space-y-3 p-5">
+                <p className="text-sm font-semibold uppercase tracking-wide text-brand">3 · Explain</p>
+                <p className="text-lg font-medium">Which explanation fits what you counted?</p>
+                <div className="space-y-2" role="radiogroup" aria-label="Explanations">
+                  {explanations.map((e) => (
+                    <button key={e.key} role="radio" aria-checked={explain === e.key} className={`block w-full rounded-lg border-2 px-4 py-3 text-left ${explain === e.key ? (e.key === "right" ? "border-sage bg-sage-soft" : "border-coral bg-coral-soft") : "border-line hover:bg-paper"}`} onClick={() => { setExplain(e.key); if (e.key === "right") setStage("done"); }}>
+                      {e.text}
+                    </button>
+                  ))}
+                </div>
+                {explain && explain !== "right" && <p role="status" className="text-sm text-coral">Look at the picture again: compare the red dots with the orange ones.</p>}
+                {stage === "done" && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p className="text-sage font-medium">Exactly. Now try it somewhere new.</p>
+                    <button className="btn btn-primary" onClick={next}>Next problem →</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <aside className="space-y-4">
+        <div className="card p-4">
+          <h2 className="font-semibold">Understanding map</h2>
+          <p className="mt-1 text-xs text-muted">Not a score. Ideas turn solid when you get first-try predictions right in two different settings.</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {IDEAS.map((idea) => {
+              const st = ideaState[idea.key];
+              return (
+                <li key={idea.key} className="flex items-start gap-2">
+                  <span aria-hidden="true" className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full ${st === "solid" ? "bg-sage" : st === "shaky" ? "bg-coral" : "bg-line"}`} />
+                  <span>{idea.label} <span className="sr-only">({st})</span></span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="card p-4 text-sm">
+          <h2 className="font-semibold">Your predictions</h2>
+          {history.length === 0 ? <p className="mt-1 text-muted">None yet.</p> : (
+            <ol className="mt-2 space-y-1">
+              {history.map((h, k) => <li key={k} className="flex justify-between gap-2"><span>{SCENARIOS.find((x) => x.key === h.key)?.domain}</span><span className={h.correct ? "text-sage" : "text-coral"}>{h.correct ? "first try" : "learned"}</span></li>)}
+            </ol>
+          )}
+          {mastered && <p className="mt-3 rounded-lg bg-sage-soft px-3 py-2 font-medium text-sage">Two in a row, in different settings. You&apos;ve got the idea, not just the answer.</p>}
+        </div>
+      </aside>
+    </div>
+  );
+}
