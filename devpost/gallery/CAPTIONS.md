@@ -5,6 +5,6 @@
 3. **03-diagnosis-and-count.png**: Diagnose: an answer of 90% matches the test's sensitivity (the inverse fallacy), with targeted feedback. Then the same numbers become 1,000 people.
 4. **04-counted-and-explained.png**: The student counts the positives themselves (9 of 98 really have the cancer, about 9.2%), then picks the explanation that fits.
 5. **05-transfer-correct.png**: Transfer: a new setting (rapid antigen test) answered correctly on the first try, and the understanding map updates.
-6. **06-sandbox.png**: The sandbox: move prevalence, sensitivity and specificity and watch 1,000 people regroup, with how the chance a positive is real depends on how common the condition is.
+6. **06-sandbox.png**: The sandbox: move prevalence, sensitivity and specificity, and watch 1,000 people regroup.
 7. **07-for-teachers.png**: For teachers: the learning design, misconception signatures, tolerance bands and classroom suggestions.
 8. **08-mobile.png**: The sandbox on a phone.
