@@ -72,5 +72,5 @@ Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitH
 2. Hoffrage U, Lindsey S, Hertwig R, Gigerenzer G. Communicating statistical information. Science. 2000. PMID 11188724.
 
 # Links
-- GitHub: https://github.com/boandme/constructed-2026-project
-- Website: https://boandme.github.io/constructed-2026-project/
+- GitHub: https://github.com/boandme/positrue
+- Website: https://boandme.github.io/positrue/

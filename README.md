@@ -1,6 +1,6 @@
 # PosiTrue
 
-**Live site: https://boandme.github.io/constructed-2026-project/**
+**Live site: https://boandme.github.io/positrue/**
 
 An interactive predict → count → explain lesson on what a positive test really means. It diagnoses the learner's misconception from
 their prediction (inverse fallacy, base-rate neglect, forgetting to divide, trusting accuracy alone), has them count natural
