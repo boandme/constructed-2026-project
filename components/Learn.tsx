@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useMemo, useState } from "react";
 import { IconArray, Legend, Tree, type Freq } from "./IconArray";
 import { SCENARIOS } from "@/lib/scenarios";
@@ -61,7 +62,7 @@ export function Learn() {
   const mastered = streak >= 2 && new Set(history.slice(-2).map((h) => h.domain)).size >= 2;
 
   async function submit() {
-    const r = await fetch("/api/diagnose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario: s.key, answer: guess / 100 }) }).then((x) => x.json());
+    const r = await apiFetch("/api/diagnose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario: s.key, answer: guess / 100 }) }).then((x) => x.json());
     if (!r.ok) return;
     setResp(r);
     setHistory((h) => [...h, { key: s.key, domain: s.domain, diag: r.diagnosis.key, correct: r.diagnosis.correct }]);

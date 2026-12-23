@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { afterSecondPositive, naturalFrequencies, ppv } from "@/lib/bayes";
 import { diagnose } from "@/lib/misconceptions";
 import { SCENARIOS } from "@/lib/scenarios";
@@ -8,11 +7,11 @@ export async function POST(req: Request) {
   try {
     b = await req.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Request body must be JSON." }, { status: 400 });
+    return Response.json({ ok: false, error: "Request body must be JSON." }, { status: 400 });
   }
   const s = SCENARIOS.find((x) => x.key === b.scenario);
   const a = typeof b.answer === "number" && Number.isFinite(b.answer) ? Math.min(1, Math.max(0, b.answer)) : null;
-  if (!s || a === null) return NextResponse.json({ ok: false, error: "Send a scenario key and an answer between 0 and 1." }, { status: 400 });
+  if (!s || a === null) return Response.json({ ok: false, error: "Send a scenario key and an answer between 0 and 1." }, { status: 400 });
   if (s.twist === "second-test") {
     const truth = afterSecondPositive(s);
     const first = ppv(s);
@@ -24,7 +23,7 @@ export async function POST(req: Request) {
         : near(s.sens * s.sens)
           ? { key: "inverse", name: "Confusing sensitivity with the chance of having the condition", correct: false, feedback: "Multiplying sensitivities answers a different question: how likely two positives are IF someone has the condition." }
           : { key: "unclassified", name: a > truth ? "Overestimating" : "Underestimating", correct: false, feedback: "Use the frequency tree twice: first find the positives, then imagine testing only them again." };
-    return NextResponse.json({ ok: true, diagnosis: { ...d, truth, error: a - truth }, frequencies: naturalFrequencies(s), second: naturalFrequencies({ ...s, prev: first }, naturalFrequencies(s).positives) });
+    return Response.json({ ok: true, diagnosis: { ...d, truth, error: a - truth }, frequencies: naturalFrequencies(s), second: naturalFrequencies({ ...s, prev: first }, naturalFrequencies(s).positives) });
   }
-  return NextResponse.json({ ok: true, diagnosis: diagnose(s, a), frequencies: naturalFrequencies(s) });
+  return Response.json({ ok: true, diagnosis: diagnose(s, a), frequencies: naturalFrequencies(s) });
 }

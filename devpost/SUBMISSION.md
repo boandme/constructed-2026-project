@@ -36,7 +36,7 @@ PosiTrue is an interactive lesson built around **predict → observe → explain
 - **No points, no streak pressure.** The feedback is about ideas.
 
 ## How we built it
-I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. A server route (`/api/diagnose`) does the misconception matching and returns natural frequencies, including the two-stage update for repeated tests. The frequency tree, icon array and prevalence curve are custom SVG. The logic lives in small, tested modules:
+I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. A small handler (`/api/diagnose`) does the misconception matching and returns natural frequencies, including the two-stage update for repeated tests. The frequency tree, icon array and prevalence curve are custom SVG. The logic lives in small, tested modules:
 - `bayes.ts`: PPV, NPV, consistent natural frequencies, and a second test;
 - `misconceptions.ts`: signature answers with tolerance bands and targeted feedback;
 - `scenarios.ts`: seven illustrative scenarios across six settings.
@@ -65,7 +65,7 @@ Automated tests (Vitest) check the maths (the screening PPV is about 9.2%, frequ
 - More twists: false negatives and reassurance, changing thresholds, and reading screening statistics in the news.
 
 # Built with
-Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, Vercel
+Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitHub Pages
 
 # References
 1. Hoffrage U, Gigerenzer G. Using natural frequencies to improve diagnostic inferences. Academic Medicine. 1998. PMID 9609869.
@@ -73,4 +73,4 @@ Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, Verc
 
 # Links
 - GitHub: https://github.com/boandme/constructed-2026-project
-- Website: PENDING_DEPLOY
+- Website: https://boandme.github.io/constructed-2026-project/
