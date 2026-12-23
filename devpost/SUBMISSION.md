@@ -2,7 +2,7 @@
 PosiTrue
 
 # Tagline
-A test catches 90% of cancers and you test positive. What's the chance you have cancer? PosiTrue finds which mistake you're making, has you count real people to see why, and checks the idea sticks somewhere new.
+A test catches 90% of cancers and you test positive. What's the chance you have cancer? PosiTrue spots the mistake behind your guess, then has you count people to see why.
 
 # About the project
 
