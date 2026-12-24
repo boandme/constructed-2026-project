@@ -31,7 +31,8 @@ export default function Teachers() {
       <p className="mt-2">
         Problems move across settings ({SCENARIOS.map((s) => s.domain.toLowerCase()).filter((v, i, a) => a.indexOf(v) === i).join(", ")}) and include
         the same test in a high-prevalence clinic and a second independent test. An idea is marked solid only after correct first-try predictions in
-        two different settings. Points are never shown.
+        two different settings. Points are never shown. Instead, the sidebar lists each gut estimate next to the true value and compares
+        the first gap (in percentage points) with the latest ones, so a student can see their intuition change before any picture appears.
       </p>
       <h2 className="mt-8 text-xl font-semibold">Classroom use</h2>
       <ul className="mt-2 list-disc space-y-1.5 pl-6">
