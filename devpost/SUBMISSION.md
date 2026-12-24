@@ -25,6 +25,7 @@ PosiTrue is an interactive lesson built around **predict → observe → explain
 4. **Explain.** You pick the explanation that fits what you counted. Wrong choices send you back to the picture.
 5. **Transfer.** The next problem is in a new setting: a rapid antigen test, a workplace drug screen, newborn screening, the same test in a specialist clinic where the condition is common, a spam filter, and two positive tests in a row.
 6. **Understanding map instead of a score.** A sidebar tracks *ideas* ("how common the condition is matters", "divide by everyone who tested positive", and so on) as not yet seen, shaky or solid. An idea becomes solid only after correct first-try predictions in two different settings.
+   Below it, every prediction is listed as "you said 90% · really 9.2%", and a line tracks how far the gut estimate is from the truth before any picture is shown: for example, 81 points off on the first problem and 0 on the next. That is the evidence that the intuition changed, not just the worked answer.
 7. **Sandbox.** Sliders for prevalence, sensitivity and specificity regroup 1,000 people live, with a curve showing how the same test's positive results become more trustworthy as the condition becomes more common.
 8. **For teachers.** A page explains the design, the misconception signatures and the tolerance bands, and gives classroom suggestions.
 

@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useMemo, useState } from "react";
 import { IconArray, Legend, Tree, type Freq } from "./IconArray";
 import { SCENARIOS } from "@/lib/scenarios";
+import { progress } from "@/lib/progress";
 
 interface Diag { key: string; name: string; feedback: string; correct: boolean; truth: number; error: number }
 interface Resp { ok: true; diagnosis: Diag; frequencies: Freq; second?: Freq }
@@ -30,7 +31,7 @@ export function Learn() {
   const [countMsg, setCountMsg] = useState<string | null>(null);
   const [counted, setCounted] = useState(false);
   const [explain, setExplain] = useState<string | null>(null);
-  const [history, setHistory] = useState<{ key: string; domain: string; diag: string; correct: boolean }[]>([]);
+  const [history, setHistory] = useState<{ key: string; domain: string; diag: string; correct: boolean; guess: number; truth: number }[]>([]);
   const s = SCENARIOS[i % SCENARIOS.length];
 
   const ideaState = useMemo(() => {
@@ -65,7 +66,7 @@ export function Learn() {
     const r = await apiFetch("/api/diagnose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario: s.key, answer: guess / 100 }) }).then((x) => x.json());
     if (!r.ok) return;
     setResp(r);
-    setHistory((h) => [...h, { key: s.key, domain: s.domain, diag: r.diagnosis.key, correct: r.diagnosis.correct }]);
+    setHistory((h) => [...h, { key: s.key, domain: s.domain, diag: r.diagnosis.key, correct: r.diagnosis.correct, guess: guess / 100, truth: r.diagnosis.truth }]);
     setStage("observe");
   }
   function next() {
@@ -197,9 +198,26 @@ export function Learn() {
           <h2 className="font-semibold">Your predictions</h2>
           {history.length === 0 ? <p className="mt-1 text-muted">None yet.</p> : (
             <ol className="mt-2 space-y-1">
-              {history.map((h, k) => <li key={k} className="flex justify-between gap-2"><span>{SCENARIOS.find((x) => x.key === h.key)?.domain}</span><span className={h.correct ? "text-sage" : "text-coral"}>{h.correct ? "first try" : "learned"}</span></li>)}
+              {history.map((h, k) => (
+                <li key={k}>
+                  <div className="flex justify-between gap-2"><span>{SCENARIOS.find((x) => x.key === h.key)?.domain}</span><span className={h.correct ? "text-sage" : "text-coral"}>{h.correct ? "first try" : "learned"}</span></div>
+                  <p className="text-xs text-muted tabular">you said {pct(h.guess)} · really {pct(h.truth)}</p>
+                </li>
+              ))}
             </ol>
           )}
+          {(() => {
+            const p = progress(history);
+            if (!p) return null;
+            return (
+              <p className="mt-3 border-t border-line pt-2 text-sm">
+                Your first gut estimate was <strong className="tabular">{p.first} points</strong> off.{" "}
+                {p.recent === 1 ? "Your latest was" : "Your latest two were"} <strong className="tabular">{p.latest} points</strong> off
+                {p.recent === 2 ? " on average" : ""}
+                {p.closer ? ", before seeing any picture." : ". Keep counting the people."}
+              </p>
+            );
+          })()}
           {mastered && <p className="mt-3 rounded-lg bg-sage-soft px-3 py-2 font-medium text-sage">Two in a row, in different settings. You&apos;ve got the idea, not just the answer.</p>}
         </div>
       </aside>
