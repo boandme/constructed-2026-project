@@ -193,6 +193,12 @@ export function Learn() {
               );
             })}
           </ul>
+          {(() => {
+            const right = history.filter((h) => h.correct);
+            const settings = new Set(right.map((h) => h.domain)).size;
+            if (settings !== 1 || !Object.values(ideaState).includes("shaky")) return null;
+            return <p className="mt-3 text-xs text-ink">One more right first try, in a different setting, turns the red ideas solid.</p>;
+          })()}
         </div>
         <div className="card p-4 text-sm">
           <h2 className="font-semibold">Your predictions</h2>
