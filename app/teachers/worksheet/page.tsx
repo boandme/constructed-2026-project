@@ -66,7 +66,7 @@ export default function Worksheet() {
       <section className="print-break mt-12 border-t-2 border-ink pt-4" aria-labelledby="key-h">
         <h2 id="key-h" className="text-2xl font-extrabold">Answer key</h2>
         <p className="mt-1 text-[15px] text-muted">The common wrong answer is the test&apos;s sensitivity: it answers &ldquo;how likely is a positive if you have it&rdquo;, the reverse question.</p>
-        <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-labelledby="key-h">
+        <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Answer key table">
           <table className="w-full min-w-[640px] text-[15px]">
             <thead className="text-left">
               <tr className="border-b-2 border-ink"><th scope="col" className="py-2 pr-3">Problem</th><th scope="col" className="px-3 py-2">People</th><th scope="col" className="px-3 py-2">Has it, positive</th><th scope="col" className="px-3 py-2">Doesn&apos;t, positive</th><th scope="col" className="px-3 py-2">Answer</th><th scope="col" className="px-3 py-2">Common wrong answer</th></tr>

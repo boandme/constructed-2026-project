@@ -26,7 +26,7 @@ export function Sandbox() {
   );
   return (
     <div className="grid gap-8 lg:grid-cols-3">
-      <div className="squared space-y-4 self-start border border-line p-4">
+      <div className="squared flex flex-col gap-4 self-start border border-line p-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Same test, two places">
           <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-[15px]" onClick={() => { setPrev(1); setSens(90); setSpec(91); }}>Screening, 1%</button>
           <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-[15px]" onClick={() => { setPrev(20); setSens(90); setSpec(91); }}>Specialist clinic, 20%</button>
@@ -34,7 +34,7 @@ export function Sandbox() {
         {slider("prev", "How common (prevalence)", prev, setPrev, 0.1, 50, 0.1)}
         {slider("sens", "Sensitivity (catches)", sens, setSens, 50, 100, 1)}
         {slider("spec", "Specificity (clears)", spec, setSpec, 50, 100, 0.5)}
-        <div className="border-t-2 border-ink bg-paper pt-3" role="status">
+        <div className="border-ink bg-paper max-lg:order-first max-lg:border-b-2 max-lg:pb-3 lg:border-t-2 lg:pt-3" role="status">
           <p className="font-bold">Chance a positive is real</p>
           <p className="num text-5xl font-bold text-tp">{(v * 100).toFixed(v < 0.1 ? 1 : 0)}%</p>
           <p className="mt-1">Per 1,000 people, <span className="num font-bold">{m.count}</span> positives are real: {m.odds}.</p>
