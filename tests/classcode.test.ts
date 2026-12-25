@@ -36,3 +36,11 @@ describe("tally duplicates", () => {
     expect(t.names).toEqual(["Ana"]);
   });
 });
+
+describe("second-test codes", () => {
+  it("keeps the no-update idea from the second-test problem", () => {
+    const a = encodeResults("A", [{ key: "second", diag: "no-update", guess: 0.09, correct: false }]);
+    const p = tally(a).problems.find((x) => x.key === "second")!;
+    expect(p.misconceptions[0]).toMatchObject({ key: "no-update", name: "Not updating on the second test", count: 1 });
+  });
+});

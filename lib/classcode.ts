@@ -9,7 +9,9 @@ export type Student = { name?: string; rows: CodeRow[] };
 const b64 = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 const KEYS = new Set(SCENARIOS.map((s) => s.key));
-const DIAGS = new Set([...SIGNATURES.map((s) => s.key), "unclassified"]);
+/** the second-test problem has its own wrong idea, named by the diagnose handler */
+const EXTRA: Record<string, string> = { "no-update": "Not updating on the second test", unclassified: "Another wrong estimate (no matching idea)" };
+const DIAGS = new Set([...SIGNATURES.map((s) => s.key), ...Object.keys(EXTRA)]);
 
 export function encodeResults(name: string, rows: CodeRow[]): string {
   return "PT1-" + b64(JSON.stringify({ n: name.trim().slice(0, 40) || undefined, r: rows.map((r) => [r.key, r.diag, Math.round(r.guess * 1000) / 10, r.correct ? 1 : 0]) }));
@@ -36,7 +38,7 @@ export function tally(text: string) {
   const duplicates = all.length - codes.length;
   const students = codes.map(decodeResults).filter((s): s is Student => s !== null);
   const skipped = codes.length - students.length;
-  const name = (k: string) => SIGNATURES.find((s) => s.key === k)?.name ?? "Unrecognised answer";
+  const name = (k: string) => SIGNATURES.find((s) => s.key === k)?.name ?? EXTRA[k] ?? "Unrecognised answer";
   const problems = SCENARIOS.map((sc) => {
     const rows = students.flatMap((s) => s.rows.filter((r) => r.key === sc.key));
     const counts = new Map<string, number>();

@@ -45,3 +45,11 @@ describe("misconception diagnosis", () => {
     expect(typeof separable(screening)).toBe("boolean");
   });
 });
+
+describe("an answer next to the true share is right", () => {
+  it("spam filter: 90% is within 2.5 points of 88.5%, so it is correct, not the inverse fallacy", () => {
+    const spam = SCENARIOS.find((x) => x.key === "spam")!;
+    expect(diagnose(spam, 0.9).correct).toBe(true);
+    expect(diagnose(spam, 0.95).correct).toBe(false);
+  });
+});
