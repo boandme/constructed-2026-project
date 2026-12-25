@@ -21,6 +21,6 @@ export function worksheetProblems(): Problem[] {
     }
     const N = s.prev < 0.005 ? 10000 : 1000;
     const f = naturalFrequencies(s, N);
-    return { scenario: s, N, f, answer: f.ppvCounted, question: `Imagine ${N.toLocaleString("en-US")} people. Fill in the tree. Someone gets a positive ${s.test}: what is the chance they ${s.condition.replace(/^has /, "have ").replace(/^is /, "are ")}?` };
+    return { scenario: s, N, f, answer: f.ppvCounted, question: `Imagine ${N.toLocaleString("en-US")} ${s.unit ?? "people"}. Fill in the tree. ${s.question ?? `Someone gets a positive ${s.test}: what is the chance they ${s.condition.replace(/^has /, "have ").replace(/^is /, "are ")}?`}` };
   });
 }

@@ -39,3 +39,14 @@ describe("meaning", () => {
     expect(meaning({ tp: 90, positives: 100 }).verdict).toMatch(/real/);
   });
 });
+
+describe("question wording", () => {
+  it("uses a plural verb with they, and emails for the spam filter", () => {
+    const qs = worksheetProblems().map((p) => p.question);
+    for (const q of qs) expect(q).not.toMatch(/they (has|is)\b/);
+    const spam = worksheetProblems().find((p) => p.scenario.key === "spam")!;
+    expect(spam.question).toContain("1,000 emails");
+    expect(spam.question).toContain("What is the chance it is spam?");
+    expect(worksheetProblems().find((p) => p.scenario.key === "screening")!.question).toContain("they have the cancer?");
+  });
+});

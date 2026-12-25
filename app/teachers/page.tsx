@@ -14,7 +14,9 @@ export default function Teachers() {
       <p className="mt-2">
         Each problem runs predict → observe → explain. Students commit to an estimate before seeing any representation, so their reasoning is exposed.
         Then they count the people in a natural-frequency tree and a 1,000-person icon array themselves, rather than being shown the answer. Finally they
-        choose the explanation that fits the counts. Natural frequencies are used because they make the base rate visible: Hoffrage &amp; Gigerenzer
+        choose the explanation that fits the counts. The three choices change order from problem to problem, the right one follows the counts
+        (in the specialist clinic, real cases outnumber false alarms, so &ldquo;most positives are false alarms&rdquo; would be wrong), and a wrong
+        pick gets a reply built from the counted numbers, such as &ldquo;90% is 9 out of the 10 people who really have the cancer&rdquo;. Natural frequencies are used because they make the base rate visible: Hoffrage &amp; Gigerenzer
         (1998) found physicians&apos; correct PPV estimates rose from 10% to 46% when the same information was given as natural frequencies.
       </p>
       <h2 className="mt-8 text-xl font-extrabold">Misconception diagnosis</h2>

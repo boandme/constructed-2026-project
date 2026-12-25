@@ -6,6 +6,7 @@ import { SCENARIOS } from "@/lib/scenarios";
 import { progress, resultsSlip } from "@/lib/progress";
 import { meaning } from "@/lib/meaning";
 import { GuessLine } from "./GuessLine";
+import { explainStep } from "@/lib/explain";
 
 interface Diag { key: string; name: string; feedback: string; correct: boolean; truth: number; error: number }
 interface Resp { ok: true; diagnosis: Diag; frequencies: Freq; second?: Freq }
@@ -108,11 +109,7 @@ export function Learn() {
     setCounted(true);
   }
   const f = resp ? (s.twist ? resp.second! : resp.frequencies) : null;
-  const explanations = [
-    { key: "right", text: s.twist ? "The first positive raises the chance; the second positive starts from that higher chance and raises it again." : "Most positives come from the much bigger group without the condition, so true positives are only a fraction of all positives." },
-    { key: "inverse", text: `The test catches ${pct(s.sens)} of people who ${plural(s.condition)}, so a positive means a ${pct(s.sens)} chance.` },
-    { key: "accuracy", text: "The test is accurate, so a positive result is almost always right." },
-  ];
+  const { order, why } = explainStep(s, f, i);
 
   return (
     <div className="grid gap-8 lg:grid-cols-4">
@@ -128,7 +125,7 @@ export function Learn() {
           <div className="squared space-y-4 border border-line p-4 sm:p-6">
             <h3 className="text-xl font-extrabold">Predict</h3>
             <label htmlFor="guess" className="block text-lg">
-              {s.twist ? `After two positive results, what is the chance this person ${s.condition}?` : `Someone gets a positive ${s.test}. What is the chance they ${s.condition}?`}
+              {s.twist ? `After two positive results, what is the chance this person ${s.condition}?` : (s.question ?? `Someone gets a positive ${s.test}. What is the chance they ${plural(s.condition)}?`)}
             </label>
             <div className="flex items-center gap-4">
               <input id="guess" type="range" min={0} max={100} step={0.5} value={guess} onChange={(e) => setGuess(Number(e.target.value))} className="h-11 w-full accent-[#1f3fa6]" />
@@ -147,8 +144,8 @@ export function Learn() {
               <p className="mt-1">{resp.diagnosis.feedback}</p>
             </div>
             <div className="space-y-4">
-              <h3 className="text-xl font-extrabold">Count the people</h3>
-              <p>{s.twist ? `Take only the ${resp.frequencies.positives} people who tested positive the first time, and test them again:` : `Imagine ${f.N.toLocaleString("en-US")} people like this.`}</p>
+              <h3 className="text-xl font-extrabold">Count the {s.unit ?? "people"}</h3>
+              <p>{s.twist ? `Take only the ${resp.frequencies.positives} people who tested positive the first time, and test them again:` : `Imagine ${f.N.toLocaleString("en-US")} ${s.unit ?? "people"} like this.`}</p>
               <Tree f={f} condition={plural(s.condition)} />
               <IconArray f={f} onlyPositives={counted} cols={f.N > 200 ? 50 : 20} />
               <Legend f={f} />
@@ -181,13 +178,18 @@ export function Learn() {
                 <h3 className="text-xl font-extrabold">Explain</h3>
                 <p className="text-lg">Which explanation fits what you counted?</p>
                 <div className="space-y-2" role="radiogroup" aria-label="Explanations">
-                  {explanations.map((e) => (
+                  {order.map((e) => (
                     <button key={e.key} role="radio" aria-checked={explain === e.key} className={`block min-h-12 w-full border-2 px-4 py-3 text-left ${explain === e.key ? (e.key === "right" ? "border-ok bg-ok-soft font-bold" : "border-coral bg-paper") : "border-line hover:border-pen hover:bg-pen-soft"}`} onClick={() => { setExplain(e.key); if (e.key === "right") setStage("done"); }}>
                       {e.text}
                     </button>
                   ))}
                 </div>
-                {explain && explain !== "right" && <p role="status" className="font-bold text-coral">Look at the picture again: compare the red dots with the orange ones.</p>}
+                {explain && explain !== "right" && (
+                  <p role="status" className="text-coral">
+                    <span className="font-bold">Not quite. </span>
+                    {s.twist ? "Look at the picture again: compare the red dots with the orange ones." : `${why[explain] ?? ""} Compare the red dots with the orange ones.`}
+                  </p>
+                )}
                 {stage === "done" && (
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="font-bold text-ok">Exactly. Now try it somewhere new.</p>
@@ -227,7 +229,7 @@ export function Learn() {
             <ol className="mt-2 space-y-1">
               {history.map((h, k) => (
                 <li key={k}>
-                  <div className="flex justify-between gap-2"><span>{SCENARIOS.find((x) => x.key === h.key)?.domain}</span><span className={`font-bold ${h.correct ? "text-ok" : "text-coral"}`}>{h.correct ? "first try" : "learned"}</span></div>
+                  <div className="flex justify-between gap-2"><span>{SCENARIOS.find((x) => x.key === h.key)?.domain}</span><span className={`font-bold ${h.correct ? "text-ok" : "text-ink"}`}>{h.correct ? "right first try" : "after counting"}</span></div>
                   <p className="text-sm text-muted">you said <span className="pen">{pct(h.guess)}</span> · really <span className="num">{pct(h.truth)}</span></p>
                 </li>
               ))}

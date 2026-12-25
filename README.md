@@ -17,7 +17,8 @@ Each problem runs predict, count, explain:
   specificity, prevalence times sensitivity (forgetting to divide), or the base rate alone.
 - **Count.** The same numbers become a frequency tree and a 1,000-person icon array. The student counts the positives and the real cases,
   and the result says what a positive means in that setting and what to do next.
-- **Explain and transfer.** The student picks the explanation that fits, then meets a new setting. An understanding map shows which ideas
+- **Explain and transfer.** The student picks the explanation that fits (the choices change order from problem to problem, and the right one follows the counts:
+  in a specialist clinic the real cases outnumber the false alarms). A wrong pick gets a reply built from the counted numbers. Then a new setting. An understanding map shows which ideas
   are solid, not a score.
 
 Also: a sandbox with prevalence, sensitivity and specificity sliders, and a **printable class worksheet** (`/teachers/worksheet`) with
