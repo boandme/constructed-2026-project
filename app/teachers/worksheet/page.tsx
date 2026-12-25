@@ -8,7 +8,7 @@ const pct = (x: number) => (x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round
 const short = (c: string) => c.replace(/^has /, "have ").replace(/^is /, "are ");
 
 /** A frequency tree with only the top box filled in, for pencil work. */
-function BlankTree({ N, condition }: { N: number; condition: string }) {
+function BlankTree({ N, condition, unit = "people" }: { N: number; condition: string; unit?: string }) {
   const box = (x: number, y: number, label: string, n?: number) => (
     <g>
       <rect x={x - 84} y={y - 30} width="168" height="60" fill="#fff" stroke="#20242b" strokeWidth="2" />
@@ -18,10 +18,10 @@ function BlankTree({ N, condition }: { N: number; condition: string }) {
   );
   const line = (x1: number, y1: number, x2: number, y2: number) => <path d={`M${x1} ${y1 + 30}L${x2} ${y2 - 30}`} stroke="#20242b" strokeWidth="1.5" />;
   return (
-    <svg viewBox="0 0 900 300" className="h-auto w-full" role="img" aria-label={`Blank frequency tree starting from ${N} people`}>
+    <svg viewBox="0 0 900 300" className="h-auto w-full" role="img" aria-label={`Blank frequency tree starting from ${N} ${unit}`}>
       {line(450, 40, 230, 145)}{line(450, 40, 670, 145)}
       {line(230, 145, 110, 255)}{line(230, 145, 340, 255)}{line(670, 145, 560, 255)}{line(670, 145, 790, 255)}
-      {box(450, 40, "people", N)}
+      {box(450, 40, unit, N)}
       {box(230, 145, condition)}
       {box(670, 145, "don't")}
       {box(110, 255, "test positive")}
@@ -58,7 +58,7 @@ export default function Worksheet() {
           <p className="mt-1">{p.scenario.story}</p>
           <p className="mt-2 font-bold">{p.question}</p>
           <p className="mt-3">My gut estimate, before the tree: <span className="inline-block w-24 border-b border-ink">&nbsp;</span> %</p>
-          <div className="mx-auto mt-3 print:mt-1 print:max-w-[72%]"><BlankTree N={p.N} condition={short(p.scenario.condition)} /></div>
+          <div className="mx-auto mt-3 print:mt-1 print:max-w-[72%]"><BlankTree N={p.N} condition={short(p.scenario.condition)} unit={p.scenario.unit} /></div>
           <p className="mt-2">Positives: <span className="inline-block w-20 border-b border-ink">&nbsp;</span> Of those, really {short(p.scenario.condition)}: <span className="inline-block w-20 border-b border-ink">&nbsp;</span> Chance: <span className="inline-block w-20 border-b border-ink">&nbsp;</span> %</p>
         </section>
       ))}

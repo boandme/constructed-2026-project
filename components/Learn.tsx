@@ -146,7 +146,7 @@ export function Learn() {
             <div className="space-y-4">
               <h3 className="text-xl font-extrabold">Count the {s.unit ?? "people"}</h3>
               <p>{s.twist ? `Take only the ${resp.frequencies.positives} people who tested positive the first time, and test them again:` : `Imagine ${f.N.toLocaleString("en-US")} ${s.unit ?? "people"} like this.`}</p>
-              <Tree f={f} condition={plural(s.condition)} />
+              <Tree f={f} condition={plural(s.condition)} unit={s.unit} />
               <IconArray f={f} onlyPositives={counted} cols={f.N > 200 ? 50 : 20} />
               <Legend f={f} />
               {!counted ? (

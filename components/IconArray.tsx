@@ -46,7 +46,7 @@ export function Legend({ f }: { f: Freq }) {
   );
 }
 
-export function Tree({ f, condition }: { f: Freq; condition: string }) {
+export function Tree({ f, condition, unit = "people" }: { f: Freq; condition: string; unit?: string }) {
   const box = (x: number, y: number, n: number, label: string, color: string) => (
     <g>
       <rect x={x - 84} y={y - 30} width="168" height="60" fill="#fff" stroke={color} strokeWidth="3" />
@@ -58,17 +58,17 @@ export function Tree({ f, condition }: { f: Freq; condition: string }) {
   return (
     <>
     <table className="w-full text-[15px] sm:hidden">
-      <caption className="pb-2 text-left">Of <span className="num font-bold">{f.N}</span> people, <span className="num font-bold">{f.sick}</span> {condition}.</caption>
+      <caption className="pb-2 text-left">Of <span className="num font-bold">{f.N}</span> {unit}, <span className="num font-bold">{f.sick}</span> {condition}.</caption>
       <thead><tr><th scope="col" className="sr-only">Group</th><th scope="col" className="px-2 py-1 text-right">Test positive</th><th scope="col" className="px-2 py-1 text-right">Test negative</th></tr></thead>
       <tbody className="num">
         <tr className="border-t border-line"><th scope="row" className="py-2 text-left font-sans">{condition} <span className="num">({f.sick})</span></th><td className="px-2 text-right font-bold text-tp">{f.tp}</td><td className="px-2 text-right">{f.fn}</td></tr>
         <tr className="border-t border-line"><th scope="row" className="py-2 text-left font-sans">don&apos;t <span className="num">({f.well})</span></th><td className="px-2 text-right font-bold text-fp-text">{f.fp}</td><td className="px-2 text-right">{f.tn}</td></tr>
       </tbody>
     </table>
-    <svg viewBox="0 0 900 300" className="hidden h-auto w-full sm:block" role="img" aria-label={`Frequency tree: of ${f.N} people, ${f.sick} ${condition} and ${f.well} don't. ${f.tp} plus ${f.fp} test positive.`}>
+    <svg viewBox="0 0 900 300" className="hidden h-auto w-full sm:block" role="img" aria-label={`Frequency tree: of ${f.N} ${unit}, ${f.sick} ${condition} and ${f.well} don't. ${f.tp} plus ${f.fp} test positive.`}>
       {line(450, 40, 230, 145)}{line(450, 40, 670, 145)}
       {line(230, 145, 110, 255)}{line(230, 145, 340, 255)}{line(670, 145, 560, 255)}{line(670, 145, 790, 255)}
-      {box(450, 40, f.N, "people", "#20242b")}
+      {box(450, 40, f.N, unit, "#20242b")}
       {box(230, 145, f.sick, condition, C.tp)}
       {box(670, 145, f.well, "don't", "#20242b")}
       {box(110, 255, f.tp, "test positive", C.tp)}
