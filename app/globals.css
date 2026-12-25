@@ -70,7 +70,12 @@ body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -w
 .pen { color: var(--color-pen); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.results-slip { display: none; }
 @media print {
+  /* "Print my results": only the results slip, everything else in the page is left off */
+  body[data-print="slip"] main :not(:has(.results-slip)):not(.results-slip):not(.results-slip *) { display: none !important; }
+  body[data-print="slip"] main :has(.results-slip) { display: block !important; margin: 0 !important; padding: 0 !important; }
+  body[data-print="slip"] .results-slip { display: block; }
   @page { size: letter; margin: 14mm; }
   header, footer, .no-print { display: none !important; }
   html, body { background: #fff; font-size: 11pt; }

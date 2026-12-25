@@ -21,3 +21,21 @@ export function progress(list: Attempt[]) {
   const latest = Math.round(recent.reduce((s, a) => s + gapPts(a), 0) / recent.length);
   return { first, latest, recent: recent.length, attempts: list.length, closer: latest < first };
 }
+
+export type IdeaState = "unseen" | "shaky" | "solid";
+
+/**
+ * The results slip a student prints for the teacher: one line per problem, and which ideas are solid,
+ * still shaky or not tested yet. Pure, so the printout says exactly what the screen says.
+ */
+export function resultsSlip(list: (Attempt & { setting: string })[], ideas: { label: string; state: IdeaState }[]) {
+  const rows = list.map((a) => ({ setting: a.setting, guess: a.guess, truth: a.truth, gap: gapPts(a), firstTry: a.correct }));
+  return {
+    rows,
+    firstTry: rows.filter((r) => r.firstTry).length,
+    solid: ideas.filter((i) => i.state === "solid").map((i) => i.label),
+    shaky: ideas.filter((i) => i.state === "shaky").map((i) => i.label),
+    untested: ideas.filter((i) => i.state === "unseen").map((i) => i.label),
+    progress: progress(list),
+  };
+}

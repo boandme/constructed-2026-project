@@ -3,7 +3,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconArray, Legend, Tree, type Freq } from "./IconArray";
 import { SCENARIOS } from "@/lib/scenarios";
-import { progress } from "@/lib/progress";
+import { progress, resultsSlip } from "@/lib/progress";
 import { meaning } from "@/lib/meaning";
 import { GuessLine } from "./GuessLine";
 
@@ -33,6 +33,7 @@ export function Learn() {
   const [countMsg, setCountMsg] = useState<string | null>(null);
   const [counted, setCounted] = useState(false);
   const [explain, setExplain] = useState<string | null>(null);
+  const [student, setStudent] = useState("");
   const [history, setHistory] = useState<{ key: string; domain: string; diag: string; correct: boolean; guess: number; truth: number }[]>([]);
   const s = SCENARIOS[i % SCENARIOS.length];
   // keep keyboard and screen-reader users in place when a step's controls are replaced by the next step
@@ -71,6 +72,13 @@ export function Learn() {
     return n;
   })();
   const mastered = streak >= 2 && new Set(history.slice(-2).map((h) => h.domain)).size >= 2;
+
+  function printSlip() {
+    document.body.dataset.print = "slip";
+    const done = () => { delete document.body.dataset.print; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
 
   async function submit() {
     const r = await apiFetch("/api/diagnose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario: s.key, answer: guess / 100 }) }).then((x) => x.json());
@@ -238,8 +246,40 @@ export function Learn() {
             );
           })()}
           {mastered && <p className="mt-3 border-2 border-ok bg-ok-soft px-3 py-2 font-bold text-ok">Two in a row, in different settings. You have the idea, and it holds somewhere new.</p>}
+          {history.length > 0 && (
+            <div className="no-print mt-4 border-t border-line pt-3">
+              <label htmlFor="student-name" className="block text-sm font-bold">Your name, for the printout</label>
+              <input id="student-name" className="mt-1 min-h-11 w-full border-2 border-line px-3 py-2 focus:border-pen" value={student} onChange={(e) => setStudent(e.target.value)} autoComplete="name" />
+              <button type="button" className="btn btn-primary mt-3 w-full" onClick={printSlip}>Print my results for the teacher</button>
+            </div>
+          )}
         </div>
       </aside>
+      {history.length > 0 && <ResultsSlip student={student} slip={resultsSlip(history.map((h) => ({ ...h, setting: SCENARIOS.find((x) => x.key === h.key)?.domain ?? h.domain })), IDEAS.map((idea) => ({ label: idea.label, state: ideaState[idea.key] })))} />}
     </div>
+  );
+}
+
+function ResultsSlip({ student, slip }: { student: string; slip: ReturnType<typeof resultsSlip> }) {
+  const today = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  return (
+    <section className="results-slip" aria-hidden="true">
+      <h2 className="text-xl font-extrabold">PosiTrue lesson: results</h2>
+      <p className="mt-1">Name: {student.trim() || "________________________"} &nbsp;·&nbsp; {today}</p>
+      <p className="mt-1">{slip.rows.length} {slip.rows.length === 1 ? "problem" : "problems"}, {slip.firstTry} right on the first try.</p>
+      <table className="mt-3 w-full border-collapse text-left">
+        <thead><tr className="border-b-2 border-ink"><th className="py-1 pr-3">Setting</th><th className="py-1 pr-3">First estimate</th><th className="py-1 pr-3">Counted answer</th><th className="py-1 pr-3">Points off</th><th className="py-1">Right first try</th></tr></thead>
+        <tbody>
+          {slip.rows.map((r, k) => (
+            <tr key={k} className="border-b border-line"><td className="py-1 pr-3">{r.setting}</td><td className="py-1 pr-3">{pct(r.guess)}</td><td className="py-1 pr-3">{pct(r.truth)}</td><td className="py-1 pr-3">{r.gap}</td><td className="py-1">{r.firstTry ? "yes" : "no, then worked out"}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      {slip.progress && <p className="mt-3">First gut estimate {slip.progress.first} points off; latest {slip.progress.recent === 2 ? "two, on average," : "one"} {slip.progress.latest} points off.</p>}
+      {([["Solid", slip.solid], ["Still shaky", slip.shaky], ["Not tested yet", slip.untested]] as const).map(([h, list]) => list.length > 0 && (
+        <div key={h} className="mt-3"><h3 className="font-extrabold">{h}</h3><ul className="list-disc pl-5">{list.map((l) => <li key={l}>{l}</li>)}</ul></div>
+      ))}
+      <p className="mt-4 text-sm">Ideas turn solid after first-try predictions are right in two different settings. This is a learning record, not a grade.</p>
+    </section>
   );
 }

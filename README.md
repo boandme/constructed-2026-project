@@ -21,7 +21,8 @@ Each problem runs predict, count, explain:
   are solid, not a score.
 
 Also: a sandbox with prevalence, sensitivity and specificity sliders, and a **printable class worksheet** (`/teachers/worksheet`) with
-all seven problems, a blank frequency tree for each, and an answer key.
+all seven problems, a blank frequency tree for each, and an answer key. During the lesson, **Print my results for the teacher**
+prints a one-page slip with the student's name, each first estimate against the counted answer, and which ideas are solid or still shaky.
 
 ## Run it
 
