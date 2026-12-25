@@ -50,3 +50,18 @@ describe("question wording", () => {
     expect(worksheetProblems().find((p) => p.scenario.key === "screening")!.question).toContain("they have the cancer?");
   });
 });
+
+describe("meaning at the edges", () => {
+  it("no false alarms is said plainly, not 'about 10 in 10, though some are false alarms'", () => {
+    const m = meaning({ tp: 5, positives: 5 });
+    expect(m.odds).toBe("every one");
+    expect(m.verdict).toMatch(/Every positive here is real/);
+    expect(m.next).not.toMatch(/some are still false alarms/);
+  });
+  it("97 of 100 reads as more than 9 in 10", () => {
+    expect(meaning({ tp: 97, positives: 100 }).odds).toBe("more than 9 in 10");
+  });
+  it("nobody positive is handled", () => {
+    expect(meaning({ tp: 0, positives: 0 }).verdict).toBe("Nobody tests positive here.");
+  });
+});
