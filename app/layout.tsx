@@ -1,32 +1,36 @@
 import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono } from "next/font/google";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import "./globals.css";
+
+const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "700", "800"], variable: "--font-atkinson", display: "swap", adjustFontFallback: false });
+const atkinsonMono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-atkinson-mono", display: "swap", adjustFontFallback: false });
 
 export const metadata: Metadata = {
   title: "PosiTrue: what does a positive test really mean?",
   description: "Predict, count, explain: an interactive lesson that finds which misconception you hold about positive test results and builds the natural-frequency reasoning that fixes it.",
 };
-export const viewport: Viewport = { themeColor: "#7c3aed", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 bg-white px-3 py-2 rounded z-50">Skip to content</a>
-        <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-          <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-semibold tracking-tight"><Logo />PosiTrue</Link>
-            <ul className="flex items-center gap-0.5 text-sm sm:gap-1 sm:text-[15px]">
-              {[["/learn", "Learn"], ["/sandbox", "Sandbox"], ["/teachers", "For teachers"]].map(([h, l]) => (
-                <li key={h}><Link className="rounded-md px-2 py-1.5 hover:bg-brand-soft sm:px-3" href={h}>{l}</Link></li>
+    <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <a href="#main" className="sr-only bg-paper px-4 py-2 font-bold focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50">Skip to content</a>
+        <header className="border-b-2 border-ink bg-paper">
+          <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
+            <Link href="/" className="flex shrink-0 items-center gap-2 text-xl font-extrabold hover:underline"><Logo />PosiTrue</Link>
+            <ul className="flex flex-wrap items-center gap-x-6 gap-y-1 font-bold">
+              {[["/learn", "Lesson"], ["/sandbox", "Sandbox"], ["/teachers", "For teachers"], ["/teachers/worksheet", "Worksheet"]].map(([h, l]) => (
+                <li key={h}><Link className="inline-block py-2 underline-offset-4 hover:text-pen hover:underline" href={h}>{l}</Link></li>
               ))}
             </ul>
           </nav>
         </header>
         <main id="main" className="flex-1">{children}</main>
-        <footer className="border-t border-line bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted">
+        <footer className="border-t border-line">
+          <div className="mx-auto max-w-7xl px-4 py-6 text-[15px] text-muted">
             <p>PosiTrue teaches reasoning with illustrative numbers. It doesn&apos;t interpret anyone&apos;s real test result; ask a clinician about yours.</p>
           </div>
         </footer>

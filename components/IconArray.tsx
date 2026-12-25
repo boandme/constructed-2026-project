@@ -2,35 +2,46 @@
 
 export interface Freq { N: number; sick: number; well: number; tp: number; fn: number; fp: number; tn: number; positives: number }
 
-const C = { tp: "#dc2626", fn: "#fca5a5", fp: "#f59e0b", tn: "#d1d5db" };
+export const C = { tp: "#c1272d", fn: "#f2a7a9", fp: "#e0a020", tn: "#cfd3d8" };
 
 /** 1,000 people as dots. Sorted so groups are easy to count. */
+function Dots({ kinds, cols, onlyPositives, className, label }: { kinds: (keyof typeof C)[]; cols: number; onlyPositives: boolean; className: string; label: string }) {
+  const rows = Math.ceil(kinds.length / cols);
+  const s = 16;
+  return (
+    <svg viewBox={`0 0 ${cols * s} ${rows * s}`} className={className} role="img" aria-label={label}>
+      {kinds.map((k, i) => {
+        const dim = onlyPositives && (k === "fn" || k === "tn");
+        return <circle key={i} cx={(i % cols) * s + s / 2} cy={Math.floor(i / cols) * s + s / 2} r={s * 0.36} fill={C[k]} opacity={dim ? 0.3 : 1} />;
+      })}
+    </svg>
+  );
+}
+
+/** People as dots, sorted so groups are easy to count. On a phone the grid is narrower, so each dot stays big enough to count. */
 export function IconArray({ f, onlyPositives = false, cols = 50 }: { f: Freq; onlyPositives?: boolean; cols?: number }) {
   const kinds: (keyof typeof C)[] = [];
   for (let i = 0; i < f.tp; i++) kinds.push("tp");
   for (let i = 0; i < f.fn; i++) kinds.push("fn");
   for (let i = 0; i < f.fp; i++) kinds.push("fp");
   for (let i = 0; i < f.tn; i++) kinds.push("tn");
-  const rows = Math.ceil(kinds.length / cols);
-  const s = 16;
+  const label = `${f.N} people: ${f.tp} have the condition and test positive, ${f.fn} have it and test negative, ${f.fp} don't have it but test positive, ${f.tn} don't have it and test negative.`;
+  const narrow = Math.min(cols, 25);
   return (
-    <svg viewBox={`0 0 ${cols * s} ${rows * s}`} className="h-auto w-full" role="img"
-      aria-label={`${f.N} people: ${f.tp} have the condition and test positive, ${f.fn} have it and test negative, ${f.fp} don't have it but test positive, ${f.tn} don't have it and test negative.`}>
-      {kinds.map((k, i) => {
-        const dim = onlyPositives && (k === "fn" || k === "tn");
-        return <circle key={i} cx={(i % cols) * s + s / 2} cy={Math.floor(i / cols) * s + s / 2} r={s * 0.36} fill={C[k]} opacity={dim ? 0.12 : 1} />;
-      })}
-    </svg>
+    <>
+      <Dots kinds={kinds} cols={narrow} onlyPositives={onlyPositives} className="h-auto w-full sm:hidden" label={label} />
+      <Dots kinds={kinds} cols={cols} onlyPositives={onlyPositives} className="hidden h-auto w-full sm:block" label={label} />
+    </>
   );
 }
 
 export function Legend({ f }: { f: Freq }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-      <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: C.tp }} />has it, tests positive: <strong className="tabular">{f.tp}</strong></li>
-      <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: C.fp }} />doesn&apos;t have it, tests positive: <strong className="tabular">{f.fp}</strong></li>
-      <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: C.fn }} />has it, tests negative: <strong className="tabular">{f.fn}</strong></li>
-      <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: C.tn }} />doesn&apos;t have it, tests negative: <strong className="tabular">{f.tn}</strong></li>
+    <ul className="grid gap-x-6 gap-y-1 text-[15px] sm:grid-cols-2">
+      <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.tp }} />has it, tests positive: <strong className="tabular">{f.tp}</strong></li>
+      <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.fp }} />doesn&apos;t have it, tests positive: <strong className="tabular">{f.fp}</strong></li>
+      <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.fn }} />has it, tests negative: <strong className="tabular">{f.fn}</strong></li>
+      <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.tn }} />doesn&apos;t have it, tests negative: <strong className="tabular">{f.tn}</strong></li>
     </ul>
   );
 }
@@ -38,23 +49,33 @@ export function Legend({ f }: { f: Freq }) {
 export function Tree({ f, condition }: { f: Freq; condition: string }) {
   const box = (x: number, y: number, n: number, label: string, color: string) => (
     <g>
-      <rect x={x - 70} y={y - 26} width="140" height="52" rx="10" fill="#fff" stroke={color} strokeWidth="2.5" />
-      <text x={x} y={y - 3} textAnchor="middle" fontSize="20" fontWeight="700" fill="#111827" className="tabular">{n}</text>
-      <text x={x} y={y + 16} textAnchor="middle" fontSize="11.5" fill="#4b5563">{label}</text>
+      <rect x={x - 84} y={y - 30} width="168" height="60" fill="#fff" stroke={color} strokeWidth="3" />
+      <text x={x} y={y - 2} textAnchor="middle" fontSize="24" fontWeight="700" fill="#20242b" fontFamily="var(--font-mono)">{n}</text>
+      <text x={x} y={y + 20} textAnchor="middle" fontSize="15" fill="#4f5662">{label}</text>
     </g>
   );
-  const line = (x1: number, y1: number, x2: number, y2: number) => <path d={`M${x1} ${y1 + 26}L${x2} ${y2 - 26}`} stroke="#9ca3af" strokeWidth="2" />;
+  const line = (x1: number, y1: number, x2: number, y2: number) => <path d={`M${x1} ${y1 + 30}L${x2} ${y2 - 30}`} stroke="#20242b" strokeWidth="1.5" />;
   return (
-    <svg viewBox="0 0 900 290" className="h-auto w-full" role="img" aria-label={`Frequency tree: of ${f.N} people, ${f.sick} ${condition} and ${f.well} don't. ${f.tp} plus ${f.fp} test positive.`}>
-      {line(450, 40, 230, 140)}{line(450, 40, 670, 140)}
-      {line(230, 140, 120, 240)}{line(230, 140, 340, 240)}{line(670, 140, 560, 240)}{line(670, 140, 780, 240)}
-      {box(450, 40, f.N, "people", "#6b7280")}
-      {box(230, 140, f.sick, condition, "#dc2626")}
-      {box(670, 140, f.well, "don't", "#6b7280")}
-      {box(120, 240, f.tp, "test positive", "#dc2626")}
-      {box(340, 240, f.fn, "test negative", "#fca5a5")}
-      {box(560, 240, f.fp, "test positive", "#f59e0b")}
-      {box(780, 240, f.tn, "test negative", "#d1d5db")}
+    <>
+    <table className="w-full text-[15px] sm:hidden">
+      <caption className="pb-2 text-left">Of <span className="num font-bold">{f.N}</span> people, <span className="num font-bold">{f.sick}</span> {condition}.</caption>
+      <thead><tr><th scope="col" className="sr-only">Group</th><th scope="col" className="px-2 py-1 text-right">Test positive</th><th scope="col" className="px-2 py-1 text-right">Test negative</th></tr></thead>
+      <tbody className="num">
+        <tr className="border-t border-line"><th scope="row" className="py-2 text-left font-sans">{condition} <span className="num">({f.sick})</span></th><td className="px-2 text-right font-bold text-tp">{f.tp}</td><td className="px-2 text-right">{f.fn}</td></tr>
+        <tr className="border-t border-line"><th scope="row" className="py-2 text-left font-sans">don&apos;t <span className="num">({f.well})</span></th><td className="px-2 text-right font-bold text-fp-text">{f.fp}</td><td className="px-2 text-right">{f.tn}</td></tr>
+      </tbody>
+    </table>
+    <svg viewBox="0 0 900 300" className="hidden h-auto w-full sm:block" role="img" aria-label={`Frequency tree: of ${f.N} people, ${f.sick} ${condition} and ${f.well} don't. ${f.tp} plus ${f.fp} test positive.`}>
+      {line(450, 40, 230, 145)}{line(450, 40, 670, 145)}
+      {line(230, 145, 110, 255)}{line(230, 145, 340, 255)}{line(670, 145, 560, 255)}{line(670, 145, 790, 255)}
+      {box(450, 40, f.N, "people", "#20242b")}
+      {box(230, 145, f.sick, condition, C.tp)}
+      {box(670, 145, f.well, "don't", "#20242b")}
+      {box(110, 255, f.tp, "test positive", C.tp)}
+      {box(340, 255, f.fn, "test negative", C.fn)}
+      {box(560, 255, f.fp, "test positive", C.fp)}
+      {box(790, 255, f.tn, "test negative", "#9aa1aa")}
     </svg>
+    </>
   );
 }

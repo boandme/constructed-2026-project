@@ -1,39 +1,80 @@
 @import "tailwindcss";
 
+/*
+  PosiTrue design tokens: a maths worksheet filled in by hand.
+  Type: Atkinson Hyperlegible Next for text (built for legibility; reads well on a classroom projector),
+        Atkinson Hyperlegible Mono for whole-number counts in diagrams and for inputs.
+  Colour, each with one job:
+    graphite  ink and rules
+    pen       the learner's own answers, links and actions (ballpoint blue)
+    red       has it and tests positive (icon array, tree)
+    amber     doesn't have it but tests positive (false alarms)
+    rose      has it but tests negative
+    grey      doesn't have it, tests negative
+    green     a correct first try (text only on white)
+  Ground: white paper with a faint squared grid in the work area.
+  Spacing: Tailwind steps 1, 2, 3, 4, 6, 8, 12 only.
+*/
 @theme {
-  --color-ink: #151827;
-  --color-muted: #4d5a6b;
-  --color-line: #dbe1e8;
-  --color-paper: #f6f7f9;
-  --color-brand: #7c3aed;
-  --color-brand-dark: #5b21b6;
-  --color-brand-soft: #f3ecfe;
-  --color-coral: #c2410c;
-  --color-coral-soft: #fdeee9;
-  --color-sage: #166534;
-  --color-sage-soft: #e7f6ec;
-  --color-warn: #8a5300;
-  --color-warn-soft: #fff4df;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #20242b;
+  --color-muted: #4f5662;
+  --color-line: #cfd5dd;
+  --color-hair: #e4e8ee;
+  --color-paper: #ffffff;
+  --color-grid: #e6edf6;
+  --color-pen: #1f3fa6;
+  --color-pen-dark: #142c7a;
+  --color-pen-soft: #e8edfb;
+  --color-tp: #c1272d;
+  --color-fp: #e0a020;
+  --color-fp-text: #8a5a00;
+  --color-fn: #f2a7a9;
+  --color-tn: #cfd3d8;
+  --color-ok: #1d6b3a;
+  --color-ok-soft: #e5f3ea;
+  --color-coral: #b3261e;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, Menlo, monospace;
 }
 
 html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 @layer base {
-  :focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 3px; }
+  h1, h2, h3 { line-height: 1.2; }
 }
-.tabular { font-variant-numeric: tabular-nums; }
-.card { background: #fff; border: 1px solid var(--color-line); border-radius: 14px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 10px; padding: .55rem 1rem; font-weight: 600; font-size: .92rem; transition: background .15s; }
-.btn-primary { background: var(--color-brand); color: #fff; }
-.btn-primary:hover { background: var(--color-brand-dark); }
-.btn-ghost { background: #fff; border: 1px solid var(--color-line); color: var(--color-ink); }
-.btn-ghost:hover { background: var(--color-brand-soft); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.field { width: 100%; border: 1px solid #c3ccd8; border-radius: 8px; padding: .45rem .6rem; background: #fff; font-size: .92rem; }
-.label { display: block; font-size: .78rem; font-weight: 600; color: var(--color-muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .03em; }
+.num, .tabular { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+
+/* Squared paper: the work area of a worksheet. */
+.squared {
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23e6edf6'/%3E%3C/svg%3E");
+}
+/* A problem on the sheet: ruled top edge, no box. */
+.problem { border-top: 2px solid var(--color-ink); padding-top: 1rem; }
+.panel { background: #fff; border: 1px solid var(--color-line); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .5rem 1.5rem; font-weight: 700; font-size: 1rem; border: 2px solid transparent; border-radius: 4px; }
+.btn-primary { background: var(--color-pen); color: #fff; }
+.btn-primary:hover { background: var(--color-pen-dark); text-decoration: underline; text-underline-offset: 3px; }
+.btn-ghost { background: #fff; border-color: var(--color-pen); color: var(--color-pen); }
+.btn-ghost:hover { background: var(--color-pen-soft); border-color: var(--color-pen-dark); color: var(--color-pen-dark); }
+.btn:disabled { background: var(--color-hair); color: var(--color-muted); cursor: not-allowed; }
+.link { color: var(--color-pen); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.link:hover { color: var(--color-pen-dark); text-decoration-thickness: 2px; }
+.field { width: 100%; min-height: 44px; border: 0; border-bottom: 2px solid var(--color-ink); background: transparent; padding: .25rem .5rem; font-size: 1.125rem; color: var(--color-pen); font-family: var(--font-mono); }
+.field:hover { background: var(--color-pen-soft); }
+.label { display: block; font-size: 1rem; font-weight: 700; color: var(--color-ink); margin-bottom: .25rem; }
+/* the learner's handwriting: answers they gave */
+.pen { color: var(--color-pen); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print {
+  @page { size: letter; margin: 14mm; }
   header, footer, .no-print { display: none !important; }
-  body { background: #fff; }
-  .card { border-color: #bbb; }
+  html, body { background: #fff; font-size: 11pt; }
+  .squared { background-image: none; }
+  .print-break { break-before: page; }
+  .avoid-break { break-inside: avoid; }
 }

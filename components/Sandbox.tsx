@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { naturalFrequencies, ppv } from "@/lib/bayes";
 import { IconArray, Legend } from "./IconArray";
+import { meaning } from "@/lib/meaning";
 
 export function Sandbox() {
   const [prev, setPrev] = useState(1);
@@ -10,43 +11,50 @@ export function Sandbox() {
   const p = { prev: prev / 100, sens: sens / 100, spec: spec / 100 };
   const f = naturalFrequencies(p);
   const v = ppv(p);
+  const m = meaning(f);
   // PPV vs prevalence curve
-  const W = 600, H = 260, M = { l: 44, r: 12, t: 12, b: 36 };
+  const W = 600, H = 280, M = { l: 48, r: 16, t: 12, b: 40 };
   const xs = Array.from({ length: 101 }, (_, i) => Math.pow(10, -3 + (i / 100) * 3)); // 0.1% .. 100%
   const sx = (x: number) => M.l + ((Math.log10(x) + 3) / 3) * (W - M.l - M.r);
   const sy = (y: number) => H - M.b - y * (H - M.t - M.b);
   const path = xs.map((x, i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(ppv({ ...p, prev: Math.min(0.999, x) })).toFixed(1)}`).join("");
   const slider = (id: string, label: string, val: number, set: (n: number) => void, min: number, max: number, step: number) => (
     <div>
-      <label className="label" htmlFor={id}>{label} <span className="normal-case tabular">{val}%</span></label>
-      <input id={id} type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} className="w-full accent-[#7c3aed]" />
+      <label className="label !flex justify-between gap-2" htmlFor={id}><span>{label}</span><span className="pen">{val}%</span></label>
+      <input id={id} type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} className="h-11 w-full accent-[#1f3fa6]" />
     </div>
   );
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <div className="card space-y-4 p-5">
+    <div className="grid gap-8 lg:grid-cols-3">
+      <div className="squared space-y-4 self-start border border-line p-4">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Same test, two places">
+          <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-[15px]" onClick={() => { setPrev(1); setSens(90); setSpec(91); }}>Screening, 1%</button>
+          <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-[15px]" onClick={() => { setPrev(20); setSens(90); setSpec(91); }}>Specialist clinic, 20%</button>
+        </div>
         {slider("prev", "How common (prevalence)", prev, setPrev, 0.1, 50, 0.1)}
         {slider("sens", "Sensitivity (catches)", sens, setSens, 50, 100, 1)}
         {slider("spec", "Specificity (clears)", spec, setSpec, 50, 100, 0.5)}
-        <div className="rounded-xl bg-brand-soft p-4">
-          <p className="text-sm text-muted">Chance a positive is real</p>
-          <p className="text-4xl font-semibold tabular text-brand">{(v * 100).toFixed(v < 0.1 ? 1 : 0)}%</p>
-          <p className="mt-1 text-sm tabular">{f.tp} true positives out of {f.positives} positives, per 1,000 people</p>
+        <div className="border-t-2 border-ink bg-paper pt-3" role="status">
+          <p className="font-bold">Chance a positive is real</p>
+          <p className="num text-5xl font-bold text-tp">{(v * 100).toFixed(v < 0.1 ? 1 : 0)}%</p>
+          <p className="mt-1">Per 1,000 people, <span className="num font-bold">{m.count}</span> positives are real: {m.odds}.</p>
+          <p className="mt-2 text-[15px]">{m.verdict} {m.next}</p>
         </div>
       </div>
-      <div className="space-y-5 lg:col-span-2">
-        <div className="card p-5">
+      <div className="min-w-0 space-y-8 lg:col-span-2">
+        <div>
           <IconArray f={f} />
           <div className="mt-3"><Legend f={f} /></div>
         </div>
-        <div className="card p-5">
-          <h2 className="font-semibold">Same test, different places: the chance a positive is real vs how common the condition is</h2>
+        <div className="problem">
+          <h2 className="text-lg font-extrabold">Same test, different places</h2>
+          <p className="text-[15px] text-muted">The chance a positive is real, against how common the condition is. The red dot is your setting.</p>
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-auto w-full" role="img" aria-label="Positive predictive value rises with prevalence">
-            {[0, 0.25, 0.5, 0.75, 1].map((y) => <g key={y}><line x1={M.l} x2={W - M.r} y1={sy(y)} y2={sy(y)} stroke="#e5e7eb" /><text x={M.l - 6} y={sy(y) + 4} textAnchor="end" fontSize="11" fill="#4b5563">{y * 100}%</text></g>)}
-            {[0.001, 0.01, 0.1, 1].map((x) => <text key={x} x={sx(x)} y={H - M.b + 16} textAnchor="middle" fontSize="11" fill="#4b5563">{x * 100}%</text>)}
-            <path d={path} fill="none" stroke="#7c3aed" strokeWidth="2.6" />
-            <circle cx={sx(p.prev)} cy={sy(v)} r="6" fill="#c2410c" />
-            <text x={(W + M.l) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="#4b5563">prevalence (log scale)</text>
+            {[0, 0.25, 0.5, 0.75, 1].map((y) => <g key={y}><line x1={M.l} x2={W - M.r} y1={sy(y)} y2={sy(y)} stroke="#e5e7eb" /><text x={M.l - 6} y={sy(y) + 4} textAnchor="end" fontSize="13" fill="#4f5662" fontFamily="var(--font-mono)">{y * 100}%</text></g>)}
+            {[0.001, 0.01, 0.1, 1].map((x) => <text key={x} x={sx(x)} y={H - M.b + 16} textAnchor="middle" fontSize="13" fill="#4f5662" fontFamily="var(--font-mono)">{x * 100}%</text>)}
+            <path d={path} fill="none" stroke="#1f3fa6" strokeWidth="3" />
+            <circle cx={sx(p.prev)} cy={sy(v)} r="7" fill="#c1272d" stroke="#fff" strokeWidth="2" />
+            <text x={(W + M.l) / 2} y={H - 4} textAnchor="middle" fontSize="13" fill="#4f5662">how common the condition is (log scale)</text>
           </svg>
         </div>
       </div>

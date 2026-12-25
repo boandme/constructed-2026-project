@@ -1,45 +1,81 @@
 import Link from "next/link";
+import { naturalFrequencies } from "@/lib/bayes";
+import { SCENARIOS } from "@/lib/scenarios";
+import { meaning } from "@/lib/meaning";
+import { IconArray, Legend } from "@/components/IconArray";
 
 export default function Home() {
+  const s = SCENARIOS[0];
+  const f = naturalFrequencies(s);
+  const m = meaning(f);
   return (
     <>
-      <section className="border-b border-line bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 lg:py-20">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand">Statistics · Health literacy · Biology</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            A test catches 90% of cancers. You test positive. <span className="text-brand">What&apos;s the chance you have cancer?</span>
-          </h1>
-          <p className="mt-5 max-w-3xl text-lg text-muted">
-            Most people say about 90%. In a screening programme where 1% have the cancer, the answer is about 9%. PosiTrue doesn&apos;t just mark you
-            wrong: it works out <em>which</em> mistake you made, has you count real people to see why, and checks the idea sticks somewhere new.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/learn" className="btn btn-primary !px-5 !py-3 text-base">Start the lesson</Link>
-            <Link href="/sandbox" className="btn btn-ghost !px-5 !py-3 text-base">Open the sandbox</Link>
+      <section className="squared border-b border-line">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-12 lg:gap-12 lg:py-12">
+          <div className="lg:col-span-6">
+            <h1 className="text-[2.125rem] font-extrabold sm:text-5xl">A test catches 90% of cancers. You test positive. What is the chance you have cancer?</h1>
+            <p className="mt-4 max-w-xl text-lg">
+              Most people say about 90%. In a screening programme where 1% have the cancer, it is about 9%. PosiTrue is a lesson for high school and
+              college statistics and biology classes. It works out which mistake a student made, has them count the people to see why, then checks the
+              idea holds in a new setting.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Link href="/learn" className="btn btn-primary">Start the lesson</Link>
+              <Link href="/teachers/worksheet" className="link">Print a class worksheet</Link>
+            </div>
           </div>
+          <figure className="panel p-4 lg:col-span-6">
+            <figcaption className="text-lg font-bold">The screening programme as 1,000 people</figcaption>
+            <p className="mt-1 text-[15px] text-muted">{s.story}</p>
+            <div className="mt-3"><IconArray f={f} cols={50} onlyPositives /></div>
+            <div className="mt-3"><Legend f={f} /></div>
+            <p className="mt-4 border-t-2 border-ink pt-3 text-xl font-bold">
+              <span className="num text-tp">{m.count}</span> people who test positive really have the cancer: {m.odds}.
+            </p>
+            <p className="mt-1 text-[15px]">{m.verdict} {m.next}</p>
+          </figure>
         </div>
       </section>
+
       <section className="mx-auto max-w-7xl px-4 py-12">
-        <div className="grid gap-5 md:grid-cols-2">
-          <figure className="card p-6">
-            <p className="text-5xl font-semibold text-coral tabular">10%</p>
-            <figcaption className="mt-2 text-muted">of physicians&apos; answers for the positive predictive value of four diagnostic tests were correct when the information was given as probabilities…</figcaption>
-          </figure>
-          <figure className="card p-6">
-            <p className="text-5xl font-semibold text-sage tabular">46%</p>
-            <figcaption className="mt-2 text-muted">…and 46% when the same information was given as natural frequencies (counts of people).</figcaption>
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="text-2xl font-extrabold">Counting people beats percentages</h2>
+            <p className="mt-3">
+              48 physicians were asked for the chance that a positive result is real, for four diagnostic tests. With the information as probabilities,
+              10% of their answers were right. With the same information as natural frequencies, counts of people, 46% were right.
+            </p>
+            <p className="mt-3 text-[15px] text-muted">Hoffrage U, Gigerenzer G. Using natural frequencies to improve diagnostic inferences. <i>Acad Med</i> 1998.</p>
+          </div>
+          <figure className="lg:col-span-7" aria-label="Correct answers: 10% with probabilities, 46% with natural frequencies">
+            {[["Given as probabilities", 10, "bg-tn"], ["Given as counts of people", 46, "bg-pen"]].map(([l, v, c]) => (
+              <div key={l as string} className="mb-4">
+                <div className="flex items-baseline justify-between"><span className="font-bold">{l}</span><span className="num text-2xl font-bold">{v}%</span></div>
+                <div className="mt-1 h-6 border border-ink bg-paper"><div className={`h-full ${c}`} style={{ width: `${v}%` }} /></div>
+              </div>
+            ))}
+            <figcaption className="text-[15px] text-muted">Share of physicians&apos; answers that were correct.</figcaption>
           </figure>
         </div>
-        <p className="mt-3 text-xs text-muted">Hoffrage U, Gigerenzer G. Using natural frequencies to improve diagnostic inferences. <i>Acad Med</i> 1998 (48 physicians).</p>
       </section>
-      <section className="border-y border-line bg-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-4">
-          {[
-            ["Predict", "Commit to a gut estimate first. Wrong guesses are the most useful, because they show which idea to work on."],
-            ["Diagnose", "Your number is matched to known misconceptions, such as mixing up sensitivity with the chance of disease, or ignoring how rare the condition is."],
-            ["Count", "The same numbers as 1,000 people. You count the positives yourself, then see what share are real."],
-            ["Explain & transfer", "Pick the explanation that fits, then face a new setting. The understanding map shows ideas, not points."],
-          ].map(([t, d]) => <div key={t}><h2 className="text-lg font-semibold">{t}</h2><p className="mt-2 text-muted">{d}</p></div>)}
+
+      <section className="border-t border-line">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="text-2xl font-extrabold">How a problem runs</h2>
+            <p className="mt-3">Seven problems in all, across six settings. Students need only a browser; their answers stay on the page and are not saved.</p>
+            <p className="mt-3"><Link className="link" href="/teachers">Notes for teachers</Link></p>
+          </div>
+          <dl className="divide-y divide-line border-y border-line lg:col-span-7">
+            {[
+              ["Predict", "Commit to a gut estimate before seeing any picture. A wrong guess is useful: it shows which idea to work on."],
+              ["Diagnose", "The estimate is matched to known mistakes, such as reading the test's sensitivity as the chance of disease, or ignoring how rare the condition is."],
+              ["Count", "The same numbers become 1,000 people in a tree and a grid of dots. The student counts the positives and the real cases."],
+              ["Explain and transfer", "Pick the explanation that fits the counts, then meet a new setting. The understanding map shows ideas, not points."],
+            ].map(([t, d]) => (
+              <div key={t} className="grid gap-1 py-4 sm:grid-cols-3 sm:gap-6"><dt className="font-bold">{t}</dt><dd className="sm:col-span-2">{d}</dd></div>
+            ))}
+          </dl>
         </div>
       </section>
     </>
