@@ -229,7 +229,7 @@ export function Learn() {
               </p>
             );
           })()}
-          {mastered && <p className="mt-3 border-2 border-ok bg-ok-soft px-3 py-2 font-bold text-ok">Two in a row, in different settings. You&apos;ve got the idea, not just the answer.</p>}
+          {mastered && <p className="mt-3 border-2 border-ok bg-ok-soft px-3 py-2 font-bold text-ok">Two in a row, in different settings. You have the idea, and it holds somewhere new.</p>}
         </div>
       </aside>
     </div>
