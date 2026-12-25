@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "700", "800"], variable: "--font-atkinson", display: "swap", adjustFontFallback: false });
-const atkinsonMono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-atkinson-mono", display: "swap", adjustFontFallback: false });
+const atkinson = localFont({ src: "./fonts/atkinson-next.woff2", weight: "200 800", variable: "--font-atkinson", display: "swap" });
+const atkinsonMono = localFont({ src: "./fonts/atkinson-mono.woff2", weight: "200 800", variable: "--font-atkinson-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: "PosiTrue: what does a positive test really mean?",
