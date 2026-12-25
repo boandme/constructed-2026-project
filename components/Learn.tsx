@@ -1,6 +1,6 @@
 "use client";
 import { apiFetch } from "@/lib/api-client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconArray, Legend, Tree, type Freq } from "./IconArray";
 import { SCENARIOS } from "@/lib/scenarios";
 import { progress } from "@/lib/progress";
@@ -35,6 +35,14 @@ export function Learn() {
   const [explain, setExplain] = useState<string | null>(null);
   const [history, setHistory] = useState<{ key: string; domain: string; diag: string; correct: boolean; guess: number; truth: number }[]>([]);
   const s = SCENARIOS[i % SCENARIOS.length];
+  // keep keyboard and screen-reader users in place when a step's controls are replaced by the next step
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const problemRef = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  useEffect(() => { if (stage === "observe" && !counted) feedbackRef.current?.focus(); }, [stage, counted]);
+  useEffect(() => { if (counted) nextRef.current?.focus(); }, [counted]);
+  useEffect(() => { if (moved.current) problemRef.current?.focus(); moved.current = true; }, [i]);
 
   const ideaState = useMemo(() => {
     const m: Record<string, "unseen" | "shaky" | "solid"> = {};
@@ -103,7 +111,7 @@ export function Learn() {
       <div className="min-w-0 space-y-8 lg:col-span-3">
         <div className="problem">
           <p className="text-[15px] font-bold text-muted">Problem {i + 1} of {SCENARIOS.length}: {s.domain}</p>
-          <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">{s.title}</h2>
+          <h2 ref={problemRef} tabIndex={-1} className="mt-1 text-2xl font-extrabold sm:text-3xl">{s.title}</h2>
           <p className="mt-3 max-w-3xl text-lg">{s.story}</p>
           <p className="mt-2 text-sm text-muted">Numbers are illustrative, chosen for learning, not the performance of a real product.</p>
         </div>
@@ -126,7 +134,7 @@ export function Learn() {
 
         {stage !== "predict" && resp && f && (
           <>
-            <div className={`border-2 px-4 py-4 sm:px-6 ${resp.diagnosis.correct ? "border-ok bg-ok-soft" : "border-pen bg-pen-soft"}`} role="status">
+            <div ref={feedbackRef} tabIndex={-1} className={`border-2 px-4 py-4 sm:px-6 ${resp.diagnosis.correct ? "border-ok bg-ok-soft" : "border-pen bg-pen-soft"}`} role="status">
               <p className="text-lg font-bold">You said <span className="pen">{guess}%</span>. {resp.diagnosis.correct ? "That's it." : `What that suggests: ${resp.diagnosis.name.toLowerCase()}.`}</p>
               <p className="mt-1">{resp.diagnosis.feedback}</p>
             </div>
@@ -158,7 +166,7 @@ export function Learn() {
                   <div className="mt-3"><GuessLine guess={guess / 100} truth={resp.diagnosis.truth} /></div>
                 </div>
               )}
-              {counted && stage === "observe" && <button className="btn btn-primary" onClick={() => setStage("explain")}>Next: explain it</button>}
+              {counted && stage === "observe" && <button ref={nextRef} className="btn btn-primary" onClick={() => setStage("explain")}>Next: explain it</button>}
             </div>
             {(stage === "explain" || stage === "done") && (
               <div className="space-y-3">
