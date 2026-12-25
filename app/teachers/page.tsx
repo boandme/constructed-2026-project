@@ -37,6 +37,13 @@ export default function Teachers() {
         two different settings. Points are never shown. Instead, the sidebar lists each gut estimate next to the true value and compares
         the first gap (in percentage points) with the latest ones, so a student can see their intuition change before any picture appears.
       </p>
+      <h2 className="mt-8 text-xl font-extrabold">What each result says</h2>
+      <p className="mt-2">
+        After counting, the result is read out in plain words: the counted share as &ldquo;about 1 in 11&rdquo;, then what that means for a positive in
+        this setting. Under 20% real: most positives are false alarms, and a positive is a reason for a follow-up test. From 20% to 80%: a real warning
+        sign, far from certain, so confirm with a second independent test. Over 80%: usually right. A scale marks the student&apos;s estimate against the
+        counted answer. These bands are teaching language, not clinical thresholds.
+      </p>
       <h2 className="mt-8 text-xl font-extrabold">Classroom use</h2>
       <ul className="mt-2 list-disc space-y-1.5 pl-6">
         <li>Run the first problem as a whole-class prediction poll, then let students count in pairs.</li>
