@@ -222,8 +222,8 @@ export function Learn() {
             if (!p) return null;
             return (
               <p className="mt-3 border-t border-line pt-2">
-                Your first gut estimate was <strong className="tabular">{p.first} points</strong> off.{" "}
-                {p.recent === 1 ? "Your latest was" : "Your latest two were"} <strong className="tabular">{p.latest} points</strong> off
+                Your first gut estimate was <strong className="tabular">{p.first} {p.first === 1 ? "point" : "points"}</strong> off.{" "}
+                {p.recent === 1 ? "Your latest was" : "Your latest two were"} <strong className="tabular">{p.latest} {p.latest === 1 ? "point" : "points"}</strong> off
                 {p.recent === 2 ? " on average" : ""}
                 {p.closer ? ", before seeing any picture." : ". Keep counting the people."}
               </p>
