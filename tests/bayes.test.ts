@@ -53,3 +53,11 @@ describe("an answer next to the true share is right", () => {
     expect(diagnose(spam, 0.95).correct).toBe(false);
   });
 });
+
+describe("the right-answer band", () => {
+  it("in the clinic (71.4%), 80% is not right first time; 76% is", () => {
+    const clinic = SCENARIOS.find((x) => x.key === "clinic")!;
+    expect(diagnose(clinic, 0.8).correct).toBe(false);
+    expect(diagnose(clinic, 0.76).correct).toBe(true);
+  });
+});

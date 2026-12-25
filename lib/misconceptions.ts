@@ -56,7 +56,7 @@ export interface Diagnosis {
 
 /**
  * Match an answer (0..1) to the nearest signature within a tolerance band; otherwise "unclassified".
- * Tolerance: within 4 percentage points, or 20% of the signature value, whichever is wider.
+ * Tolerance: within 4 percentage points, or 20% of the signature value (10% for the right answer), whichever is wider.
  * An answer within 2.5 points of the true share is always correct, even where a wrong signature lands next to it
  * (in the spam problem the real share is 88.5% and the sensitivity 90%: answering 90% is right, not a fallacy).
  */
@@ -70,7 +70,8 @@ export function diagnose(p: Params, answer: number): Diagnosis {
   let best: { s: Signature; d: number } | null = null;
   for (const s of SIGNATURES) {
     const v = s.value(p);
-    const tol = Math.max(0.04, 0.2 * v);
+    // the right answer gets a tighter band than the wrong ideas: in the clinic (71%) 20% would call 57-86% right
+    const tol = Math.max(0.04, (s.key === "correct" ? 0.1 : 0.2) * v);
     const d = Math.abs(answer - v);
     if (d <= tol && (!best || d < best.d)) best = { s, d };
   }
