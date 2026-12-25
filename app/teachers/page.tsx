@@ -8,7 +8,7 @@ export default function Teachers() {
     <article className="mx-auto max-w-3xl px-4 py-10 leading-relaxed">
       <h1 className="text-3xl font-extrabold sm:text-4xl">How PosiTrue builds understanding</h1>
       <p className="mt-4 border-2 border-pen bg-pen-soft p-4">
-        Running it with a class? <Link className="link" href="/teachers/worksheet">Print the worksheet</Link>: all seven problems with a blank frequency tree each, and an answer key on the last page.
+        Running it with a class? <Link className="link" href="/teachers/worksheet">Print the worksheet</Link>: all seven problems with a blank frequency tree each, and an answer key on the last page. After the lesson, collect the students&apos; results codes and <Link className="link" href="/teachers/class">see the class results</Link>: which wrong idea each problem drew.
       </p>
       <h2 className="mt-8 text-xl font-extrabold">The learning design</h2>
       <p className="mt-2">

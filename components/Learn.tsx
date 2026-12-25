@@ -7,6 +7,7 @@ import { progress, resultsSlip } from "@/lib/progress";
 import { meaning } from "@/lib/meaning";
 import { GuessLine } from "./GuessLine";
 import { explainStep } from "@/lib/explain";
+import { encodeResults } from "@/lib/classcode";
 
 interface Diag { key: string; name: string; feedback: string; correct: boolean; truth: number; error: number }
 interface Resp { ok: true; diagnosis: Diag; frequencies: Freq; second?: Freq }
@@ -35,6 +36,7 @@ export function Learn() {
   const [counted, setCounted] = useState(false);
   const [explain, setExplain] = useState<string | null>(null);
   const [student, setStudent] = useState("");
+  const [codeNote, setCodeNote] = useState("");
   const [history, setHistory] = useState<{ key: string; domain: string; diag: string; correct: boolean; guess: number; truth: number }[]>([]);
   const s = SCENARIOS[i % SCENARIOS.length];
   // keep keyboard and screen-reader users in place when a step's controls are replaced by the next step
@@ -253,6 +255,11 @@ export function Learn() {
               <label htmlFor="student-name" className="block text-sm font-bold">Your name, for the printout</label>
               <input id="student-name" className="mt-1 min-h-11 w-full border-2 border-line px-3 py-2 focus:border-pen" value={student} onChange={(e) => setStudent(e.target.value)} autoComplete="name" />
               <button type="button" className="btn btn-primary mt-3 w-full" onClick={printSlip}>Print my results for the teacher</button>
+              <button type="button" className="btn btn-ghost mt-2 w-full" onClick={async () => {
+                const code = encodeResults(student, history.map((h) => ({ key: h.key, diag: h.diag, guess: h.guess, correct: h.correct })));
+                try { await navigator.clipboard.writeText(code); setCodeNote("Code copied. Paste it where your teacher collects them."); } catch { setCodeNote(code); }
+              }}>Copy my results code</button>
+              {codeNote && <p role="status" className="mt-2 break-all text-sm">{codeNote}</p>}
             </div>
           )}
         </div>
