@@ -69,6 +69,14 @@ export function ChallengeSet() {
     setTimeout(() => resultRef.current?.focus(), 50);
   };
   const go = (n: number) => { setI(n); setText(""); setTryV(null); };
+  const [student, setStudent] = useState("");
+  const tried = CHALLENGES.filter((x) => results[x.key]);
+  const printSlip = () => {
+    document.body.dataset.print = "slip";
+    const done = () => { delete document.body.dataset.print; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
@@ -134,6 +142,30 @@ export function ChallengeSet() {
             <p className="mt-2">A positive is right half the time exactly when the two groups are the same size.</p>
           </div>
         )}
+      </section>
+
+      {tried.length > 0 && (
+        <section className="problem no-print lg:col-span-5" aria-labelledby="slip-h">
+          <h2 id="slip-h" className="text-lg font-extrabold">For the teacher</h2>
+          <label className="label mt-2" htmlFor="ch-name">Your name on the printout</label>
+          <input id="ch-name" className="mt-1 min-h-11 w-full border-2 border-line px-3 py-2 focus:border-pen" value={student} onChange={(e) => setStudent(e.target.value)} autoComplete="name" />
+          <button type="button" className="btn btn-primary mt-3" onClick={printSlip}>Print my answers</button>
+          <p className="mt-2 text-sm text-muted">One page: each first answer against the exact one. Nothing is saved.</p>
+        </section>
+      )}
+      <section className="results-slip" aria-hidden="true">
+        <h2 className="text-xl font-extrabold">PosiTrue: answers to What would it take?</h2>
+        <p className="mt-1">Name: {student.trim() || "________________________"} &nbsp;·&nbsp; {new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</p>
+        <p className="mt-1">{tried.length} of {CHALLENGES.length} problems tried, {tried.filter((x) => results[x.key].right).length} right on the first answer.</p>
+        <table className="mt-3 w-full border-collapse text-left">
+          <thead><tr className="border-b-2 border-ink"><th className="py-1 pr-3">Problem</th><th className="py-1 pr-3">First answer</th><th className="py-1 pr-3">Exact</th><th className="py-1 pr-3">A positive is right, at the first answer</th><th className="py-1">Right first answer</th></tr></thead>
+          <tbody>
+            {tried.map((x) => (
+              <tr key={x.key} className="border-b border-line"><td className="py-1 pr-3">{x.setting}</td><td className="py-1 pr-3">{fmt(x, results[x.key].first)}</td><td className="py-1 pr-3">{fmt(x, Number(answer(x).toFixed(x.unknown === "repeats" ? 0 : 2)))}</td><td className="py-1 pr-3">{Math.round(resultAt(x, results[x.key].first) * 100)}%</td><td className="py-1">{results[x.key].right ? "yes" : "no"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-4 text-sm">The idea behind every answer: a positive is right half the time exactly when real cases equal false alarms. A learning record, not a grade.</p>
       </section>
     </div>
   );
