@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { CHALLENGES, answer, balance, feedback, fmt, resultAt, type Challenge } from "@/lib/challenge";
 import { C } from "./IconArray";
+import { encodeResults } from "@/lib/classcode";
 
 type Result = { first: number; right: boolean };
 
@@ -70,6 +71,11 @@ export function ChallengeSet() {
   };
   const go = (n: number) => { setI(n); setText(""); setTryV(results[CHALLENGES[n].key]?.first ?? null); };
   const [student, setStudent] = useState("");
+  const [codeNote, setCodeNote] = useState("");
+  const copyCode = async () => {
+    const code = encodeResults(student, [], tried.map((x) => ({ key: x.key, first: results[x.key].first })));
+    try { await navigator.clipboard.writeText(code); setCodeNote("Code copied. Paste it where your teacher collects them. Use the same name as on your other code and the two are counted as one student."); } catch { setCodeNote(code); }
+  };
   const tried = CHALLENGES.filter((x) => results[x.key]);
   const printSlip = () => {
     document.body.dataset.print = "slip";
@@ -149,8 +155,12 @@ export function ChallengeSet() {
           <h2 id="slip-h" className="text-lg font-extrabold">For the teacher</h2>
           <label className="label mt-2" htmlFor="ch-name">Your name on the printout</label>
           <input id="ch-name" className="mt-1 min-h-11 w-full border-2 border-line px-3 py-2 focus:border-pen" value={student} onChange={(e) => setStudent(e.target.value)} autoComplete="name" />
-          <button type="button" className="btn btn-primary mt-3" onClick={printSlip}>Print my answers</button>
-          <p className="mt-2 text-sm text-muted">One page: each first answer against the exact one. Nothing is saved.</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-primary" onClick={printSlip}>Print my answers</button>
+            <button type="button" className="btn btn-ghost" onClick={copyCode}>Copy my results code</button>
+          </div>
+          <p className="mt-2 text-sm text-muted">The printout is one page: each first answer against the exact one. The code holds only your name and first answers. Nothing is saved or sent.</p>
+          {codeNote && <p role="status" className="mt-2 break-all text-sm">{codeNote}</p>}
         </section>
       )}
       <section className="results-slip" aria-hidden="true">
