@@ -27,9 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="border-b-2 border-ink bg-paper">
           <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
             <Link href="/" className="flex shrink-0 items-center gap-2 text-xl font-extrabold hover:underline"><Logo />PosiTrue</Link>
-            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-bold sm:gap-x-6 sm:text-base">
-              {[["/learn", "Lesson"], ["/challenge", "What would it take?"], ["/sandbox", "Sandbox"], ["/teachers", "Teachers"], ["/teachers/worksheet", "Worksheet"]].map(([h, l]) => (
-                <li key={h}><Link className="inline-block py-2 underline-offset-4 hover:text-pen hover:underline" href={h}>{l}</Link></li>
+            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-bold sm:gap-x-6 sm:text-base">
+              {[["/learn", "Lesson", "Lesson"], ["/challenge", "What would it take?", "Challenge"], ["/sandbox", "Sandbox", "Sandbox"], ["/teachers", "Teachers", "Teachers"], ["/teachers/worksheet", "Worksheet", "Sheet"]].map(([h, l, short]) => (
+                <li key={h}><Link className="inline-block py-2 underline-offset-4 hover:text-pen hover:underline" href={h}><span className="hidden sm:inline">{l}</span><span className="sm:hidden">{short}</span></Link></li>
               ))}
             </ul>
           </nav>
