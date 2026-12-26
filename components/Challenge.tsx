@@ -68,7 +68,7 @@ export function ChallengeSet() {
     setTryV(v);
     setTimeout(() => resultRef.current?.focus(), 50);
   };
-  const go = (n: number) => { setI(n); setText(""); setTryV(null); };
+  const go = (n: number) => { setI(n); setText(""); setTryV(results[CHALLENGES[n].key]?.first ?? null); };
   const [student, setStudent] = useState("");
   const tried = CHALLENGES.filter((x) => results[x.key]);
   const printSlip = () => {
