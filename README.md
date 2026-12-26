@@ -21,6 +21,12 @@ Each problem runs predict, count, explain:
   in a specialist clinic the real cases outnumber the false alarms). A wrong pick gets a reply built from the counted numbers. Then a new setting. An understanding map shows which ideas
   are solid, not a score.
 
+- **What would it take?** (`/challenge`). Four problems run the question backwards: how many healthy people the screening test would have to
+  clear for a positive to be right half the time (99.1%), how common the cancer would have to be for the same test (about 9.1%), how many
+  positive tests in a row reach 90% (three), and the same for a rare newborn condition (99.8%). Feedback is built from the student's own
+  answer ("95% sounds close to perfect, but the 5% it misses is 50 of 990 healthy people, far more than the 9 real cases"), and after
+  the first answer a slider shows real cases against false alarms as people.
+
 Also: a sandbox with prevalence, sensitivity and specificity sliders, and a **printable class worksheet** (`/teachers/worksheet`) with
 all seven problems, a blank frequency tree for each, and an answer key. During the lesson, **Print my results for the teacher**
 prints a one-page slip with the student's name, each first estimate against the counted answer, and which ideas are solid or still shaky.
@@ -33,7 +39,7 @@ npm run dev        # http://localhost:3000
 npm test
 ```
 
-- `lib/bayes.ts`, `lib/misconceptions.ts`, `lib/scenarios.ts`; `lib/meaning.ts`: plain-language results; `lib/worksheet.ts`: the printable problems
+- `lib/bayes.ts`, `lib/misconceptions.ts`, `lib/scenarios.ts`; `lib/meaning.ts`: plain-language results; `lib/worksheet.ts`: the printable problems; `lib/challenge.ts`: the backwards problems
 - `lib/classcode.ts`: the results code a student copies and the class tally on `/teachers/class` (decoded in the teacher's browser; nothing is uploaded), with a sample class of six made-up students to try it
 - `app/api/diagnose`: misconception diagnosis
 - Hosted on GitHub Pages: every push to `main` builds the static site, where the API handlers (`route.api.ts`) run in the browser. On a

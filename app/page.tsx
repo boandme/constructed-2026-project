@@ -17,10 +17,11 @@ export default function Home() {
             <p className="mt-4 max-w-xl text-lg">
               Most people say about 90%. In a screening programme where 1% have the cancer, it is about 9%. PosiTrue is a lesson for high school and
               college statistics and biology classes. It works out which mistake a student made, has them count the people to see why, then checks the
-              idea holds in a new setting.
+              idea holds in a new setting and when the question is turned around: how good would the test have to be?
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link href="/learn" className="btn btn-primary">Start the lesson</Link>
+              <Link href="/challenge" className="link">Try it backwards</Link>
               <Link href="/teachers/worksheet" className="link">Print a class worksheet</Link>
             </div>
           </div>
@@ -72,6 +73,7 @@ export default function Home() {
               ["Diagnose", "The estimate is matched to known mistakes, such as reading the test's sensitivity as the chance of disease, or ignoring how rare the condition is."],
               ["Count", "The same numbers become 1,000 people in a tree and a grid of dots. The student counts the positives and the real cases."],
               ["Explain and transfer", "Pick the explanation that fits the counts, then meet a new setting. The understanding map shows ideas, not points."],
+              ["Turn it around", "Four problems run backwards: how good a test, how common a condition or how many repeat tests it would take. Feedback is built from the student's own answer."],
             ].map(([t, d]) => (
               <div key={t} className="grid gap-1 py-4 sm:grid-cols-3 sm:gap-6"><dt className="font-bold">{t}</dt><dd className="sm:col-span-2">{d}</dd></div>
             ))}

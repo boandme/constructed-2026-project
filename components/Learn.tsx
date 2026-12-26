@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconArray, Legend, Tree, type Freq } from "./IconArray";
@@ -265,6 +266,11 @@ export function Learn() {
               {codeNote && <p role="status" className="mt-2 break-all text-sm">{codeNote}</p>}
             </div>
           )}
+        </div>
+        <div className="problem no-print">
+          <h2 className="text-lg font-extrabold">Then turn it around</h2>
+          <p className="mt-1 text-[15px]">How good would the screening test have to be for a positive to be right half the time? Four problems that run backwards.</p>
+          <Link href="/challenge" className="link mt-2 inline-block">What would it take?</Link>
         </div>
       </aside>
       {history.length > 0 && <ResultsSlip student={student} slip={resultsSlip(history.map((h) => ({ ...h, setting: SCENARIOS.find((x) => x.key === h.key)?.domain ?? h.domain })), IDEAS.map((idea) => ({ label: idea.label, state: ideaState[idea.key] })))} />}
