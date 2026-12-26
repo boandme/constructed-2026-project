@@ -1,7 +1,8 @@
 // A short results code a student copies for the teacher, and the teacher's tally of many codes. No accounts and no
 // server: the code holds the student's first-try estimates and the misconception each one matched.
 import { SCENARIOS } from "./scenarios";
-import { SIGNATURES } from "./misconceptions";
+import { SIGNATURES, diagnose } from "./misconceptions";
+import { afterSecondPositive, ppv } from "./bayes";
 
 export type CodeRow = { key: string; diag: string; guess: number; correct: boolean };
 export type Student = { name?: string; rows: CodeRow[] };
@@ -51,4 +52,33 @@ export function tally(text: string) {
     };
   }).filter((p) => p.n > 0);
   return { students: students.length, names: students.map((s) => s.name).filter(Boolean), skipped, duplicates, problems };
+}
+
+/**
+ * Six made-up students for a teacher to try the tally before a lesson. Each estimate is the value its wrong idea
+ * (or the right answer) produces for that problem, so the tally shows the pattern a real class often does:
+ * the inverse fallacy on the first problem, fading on later ones, and some students not updating on the second test.
+ */
+const SAMPLE_PLAN: string[][] = [
+  // screening, rapid, drug, newborn, spam, clinic, second
+  ["inverse", "correct", "correct", "correct", "correct", "correct", "no-update"],
+  ["inverse", "inverse", "correct", "correct", "correct", "correct", "correct"],
+  ["one-minus-fpr", "inverse", "correct", "joint", "correct", "correct", "no-update"],
+  ["correct", "correct", "correct", "correct", "correct", "correct", "correct"],
+  ["base-rate", "inverse", "joint", "correct", "base-rate", "correct", "no-update"],
+  ["inverse", "correct", "correct", "correct", "correct", "base-rate", "correct"],
+];
+export function sampleClassCodes(): string[] {
+  return SAMPLE_PLAN.map((plan, i) =>
+    encodeResults(`Sample student ${i + 1}`, SCENARIOS.map((sc, k) => {
+      const want = plan[k];
+      if (sc.twist === "second-test") {
+        const guess = want === "correct" ? afterSecondPositive(sc) : ppv(sc);
+        return { key: sc.key, diag: want, guess, correct: want === "correct" };
+      }
+      const sig = SIGNATURES.find((s) => s.key === want)!;
+      const guess = sig.value(sc);
+      return { key: sc.key, diag: diagnose(sc, guess).key, guess, correct: diagnose(sc, guess).correct };
+    })),
+  );
 }

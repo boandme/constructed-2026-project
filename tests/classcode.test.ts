@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { encodeResults, decodeResults, tally } from "@/lib/classcode";
+import { encodeResults, decodeResults, tally, sampleClassCodes } from "@/lib/classcode";
 
 describe("class results codes", () => {
   it("round-trip a student's first-try results", () => {
@@ -42,5 +42,24 @@ describe("second-test codes", () => {
     const a = encodeResults("A", [{ key: "second", diag: "no-update", guess: 0.09, correct: false }]);
     const p = tally(a).problems.find((x) => x.key === "second")!;
     expect(p.misconceptions[0]).toMatchObject({ key: "no-update", name: "Not updating on the second test", count: 1 });
+  });
+});
+
+describe("sample class", () => {
+  it("six made-up students, every problem, each estimate matching the idea it stands for", () => {
+    const codes = sampleClassCodes();
+    expect(codes).toHaveLength(6);
+    const t = tally(codes.join("\n"));
+    expect(t.students).toBe(6);
+    expect(t.skipped).toBe(0);
+    expect(t.problems).toHaveLength(7);
+    const screening = t.problems.find((p) => p.key === "screening")!;
+    expect(screening.right).toBe(1);
+    expect(screening.misconceptions[0]).toMatchObject({ key: "inverse", count: 3 });
+    const second = t.problems.find((p) => p.key === "second")!;
+    expect(second.right).toBe(3);
+    expect(second.misconceptions[0]).toMatchObject({ key: "no-update", count: 3 });
+    expect(t.problems.find((p) => p.key === "spam")!.misconceptions[0]).toMatchObject({ key: "base-rate", count: 1 });
+    expect(t.names[0]).toBe("Sample student 1");
   });
 });
