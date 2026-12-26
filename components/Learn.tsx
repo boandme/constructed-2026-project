@@ -28,7 +28,10 @@ const pct = (x: number) => (x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round
 export function Learn() {
   const [i, setI] = useState(0);
   const [stage, setStage] = useState<Stage>("predict");
-  const [guess, setGuess] = useState(50);
+  const [guess, setGuessNum] = useState(50);
+  // The typed box keeps its own text, so clearing it to retype doesn't show "0" and then "045".
+  const [guessText, setGuessText] = useState("50");
+  const setGuess = (v: number) => { setGuessNum(v); setGuessText(String(v)); };
   const [resp, setResp] = useState<Resp | null>(null);
   const [countPos, setCountPos] = useState("");
   const [countTrue, setCountTrue] = useState("");
@@ -131,11 +134,11 @@ export function Learn() {
             </label>
             <div className="flex items-center gap-4">
               <input id="guess" type="range" min={0} max={100} step={0.5} value={guess} onChange={(e) => setGuess(Number(e.target.value))} className="h-11 w-full accent-[#1f3fa6]" />
-              <input aria-label="Your estimate in percent" type="number" min={0} max={100} step={0.5} value={guess} onChange={(e) => setGuess(Math.min(100, Math.max(0, Number(e.target.value))))} className="field !w-24 text-right text-xl font-bold" />
+              <input aria-label="Your estimate in percent" type="number" min={0} max={100} step={0.5} value={guessText} onChange={(e) => { const t = e.target.value; setGuessText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) setGuessNum(Math.min(100, Math.max(0, Number(t)))); }} onBlur={() => setGuessText(String(guess))} className="field !w-24 text-right text-xl font-bold" />
               <span className="text-lg">%</span>
             </div>
             <p className="text-sm text-muted">Go with your gut. A wrong guess is more useful than a lucky one, because it shows which idea to work on.</p>
-            <button className="btn btn-primary" onClick={submit}>Lock in my prediction</button>
+            <button className="btn btn-primary" disabled={guessText.trim() === ""} onClick={() => { setGuessText(String(guess)); submit(); }}>Lock in my prediction</button>
           </div>
         )}
 
