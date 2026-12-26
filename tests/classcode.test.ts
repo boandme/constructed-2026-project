@@ -63,3 +63,13 @@ describe("sample class", () => {
     expect(t.names[0]).toBe("Sample student 1");
   });
 });
+
+describe("codes pasted from email or chat", () => {
+  it("reads codes with a label, quotes, commas or a full stop around them", () => {
+    const a = encodeResults("A", [{ key: "screening", diag: "inverse", guess: 0.9, correct: false }]);
+    const b = encodeResults("B", [{ key: "screening", diag: "correct", guess: 0.1, correct: true }]);
+    const t = tally(`Code: ${a}, "${b}".`);
+    expect(t.students).toBe(2);
+    expect(t.skipped).toBe(0);
+  });
+});

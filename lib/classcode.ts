@@ -34,7 +34,8 @@ export function decodeResults(code: string): Student | null {
 
 /** Codes pasted one per line (or separated by spaces): per problem, how many tried it, got it right first, and which misconceptions showed. */
 export function tally(text: string) {
-  const all = text.split(/\s+/).filter((t) => t.startsWith("PT1-"));
+  // codes pasted from email or chat often come with commas, quotes or a label ("Code: PT1-...,"): take just the code
+  const all = text.match(/PT1-[A-Za-z0-9_\-+/=]+/g) ?? [];
   const codes = [...new Set(all)];
   const duplicates = all.length - codes.length;
   const students = codes.map(decodeResults).filter((s): s is Student => s !== null);
