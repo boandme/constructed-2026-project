@@ -34,7 +34,7 @@ npm test
 ```
 
 - `lib/bayes.ts`, `lib/misconceptions.ts`, `lib/scenarios.ts`; `lib/meaning.ts`: plain-language results; `lib/worksheet.ts`: the printable problems
-- `lib/classcode.ts`: the results code a student copies and the class tally on `/teachers/class` (decoded in the teacher's browser; nothing is uploaded)
+- `lib/classcode.ts`: the results code a student copies and the class tally on `/teachers/class` (decoded in the teacher's browser; nothing is uploaded), with a sample class of six made-up students to try it
 - `app/api/diagnose`: misconception diagnosis
 - Hosted on GitHub Pages: every push to `main` builds the static site, where the API handlers (`route.api.ts`) run in the browser. On a
   Node host, `npm run build && npm start` serves the same handlers as API routes. No environment variables. Nothing is stored.
