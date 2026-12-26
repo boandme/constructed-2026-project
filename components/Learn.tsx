@@ -256,12 +256,12 @@ export function Learn() {
           {mastered && <p className="mt-3 border-2 border-ok bg-ok-soft px-3 py-2 font-bold text-ok">Two in a row, in different settings. You have the idea, and it holds somewhere new.</p>}
           {history.length > 0 && (
             <div className="no-print mt-4 border-t border-line pt-3">
-              <label htmlFor="student-name" className="block text-sm font-bold">Your name, for the printout</label>
+              <label htmlFor="student-name" className="block text-sm font-bold">Your name, for the printout and the code</label>
               <input id="student-name" className="mt-1 min-h-11 w-full border-2 border-line px-3 py-2 focus:border-pen" value={student} onChange={(e) => setStudent(e.target.value)} autoComplete="name" />
               <button type="button" className="btn btn-primary mt-3 w-full" onClick={printSlip}>Print my results for the teacher</button>
               <button type="button" className="btn btn-ghost mt-2 w-full" onClick={async () => {
                 const code = encodeResults(student, history.map((h) => ({ key: h.key, diag: h.diag, guess: h.guess, correct: h.correct })));
-                try { await navigator.clipboard.writeText(code); setCodeNote("Code copied. Paste it where your teacher collects them."); } catch { setCodeNote(code); }
+                try { await navigator.clipboard.writeText(code); setCodeNote("Code copied. Paste it where your teacher collects them. Use the same name on What would it take? and the two codes count as one student."); } catch { setCodeNote(code); }
               }}>Copy my results code</button>
               {codeNote && <p role="status" className="mt-2 break-all text-sm">{codeNote}</p>}
             </div>

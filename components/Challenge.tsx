@@ -153,7 +153,7 @@ export function ChallengeSet() {
       {tried.length > 0 && (
         <section className="problem no-print lg:col-span-5" aria-labelledby="slip-h">
           <h2 id="slip-h" className="text-lg font-extrabold">For the teacher</h2>
-          <label className="label mt-2" htmlFor="ch-name">Your name on the printout</label>
+          <label className="label mt-2" htmlFor="ch-name">Your name, for the printout and the code</label>
           <input id="ch-name" className="mt-1 min-h-11 w-full border-2 border-line px-3 py-2 focus:border-pen" value={student} onChange={(e) => setStudent(e.target.value)} autoComplete="name" />
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" className="btn btn-primary" onClick={printSlip}>Print my answers</button>
