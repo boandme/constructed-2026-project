@@ -61,3 +61,17 @@ describe("the right-answer band", () => {
     expect(diagnose(clinic, 0.76).correct).toBe(true);
   });
 });
+
+describe("a wrong idea is named only when the answer is closer to it than to the real share", () => {
+  it("spam filter: 75% is an underestimate, not the inverse fallacy; 95% is still trusting the accuracy", () => {
+    const spam = SCENARIOS.find((x) => x.key === "spam")!;
+    expect(diagnose(spam, 0.75)).toMatchObject({ key: "unclassified", name: "Underestimating" });
+    expect(diagnose(spam, 0.95).key).toBe("one-minus-fpr");
+    expect(diagnose(spam, 0.3).key).toBe("base-rate");
+  });
+  it("other problems keep their wrong ideas", () => {
+    const screening = SCENARIOS.find((x) => x.key === "screening")!;
+    expect(diagnose(screening, 0.9).key).toBe("inverse");
+    expect(diagnose(SCENARIOS.find((x) => x.key === "clinic")!, 0.88).key).toBe("inverse");
+  });
+});

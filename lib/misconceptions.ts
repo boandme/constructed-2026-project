@@ -72,6 +72,9 @@ export function diagnose(p: Params, answer: number): Diagnosis {
     const v = s.value(p);
     // the right answer gets a tighter band than the wrong ideas: in the clinic (71%) 20% would call 57-86% right
     const tol = Math.max(0.04, (s.key === "correct" ? 0.1 : 0.2) * v);
+    // a wrong idea is named only when the answer is closer to it than to the real share: in the spam problem
+    // (88.5%) the sensitivity is 90%, so a 75% answer is an underestimate, not the inverse fallacy
+    if (s.key !== "correct" && Math.abs(answer - v) >= Math.abs(answer - truth)) continue;
     const d = Math.abs(answer - v);
     if (d <= tol && (!best || d < best.d)) best = { s, d };
   }

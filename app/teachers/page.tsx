@@ -29,7 +29,7 @@ export default function Teachers() {
         <li><strong>Second test:</strong> answer ≈ the one-test value (not updating) or ≈ sensitivity² (wrong question).</li>
       </ul>
       <p className="mt-2">
-        A match needs to be within 4 percentage points, or 20% of the signature value (10% for the right answer), whichever is wider. An answer within 2.5 points of the real share always counts as right: in the spam problem the sensitivity (90%) sits next to the real answer (88.5%), and a student who says 90% has it right. Unmatched answers get direction-specific feedback. The scenarios
+        A match needs to be within 4 percentage points, or 20% of the signature value (10% for the right answer), whichever is wider. An answer within 2.5 points of the real share always counts as right: in the spam problem the sensitivity (90%) sits next to the real answer (88.5%), and a student who says 90% has it right. A wrong idea is named only when the answer is closer to it than to the real share, so a 75% answer there is an underestimate, not the inverse fallacy. Unmatched answers get direction-specific feedback. The scenarios
         are chosen so that the signatures are well separated, and the test suite checks this.
       </p>
       <h2 className="mt-8 text-xl font-extrabold">Transfer, not repetition</h2>
