@@ -7,9 +7,15 @@ import "./globals.css";
 const atkinson = localFont({ src: "./fonts/atkinson-next.woff2", weight: "200 800", variable: "--font-atkinson", display: "swap" });
 const atkinsonMono = localFont({ src: "./fonts/atkinson-mono.woff2", weight: "200 800", variable: "--font-atkinson-mono", display: "swap" });
 
+const TITLE = "PosiTrue: what does a positive test really mean?";
+const DESCRIPTION = "Predict, count, explain: an interactive lesson that finds which misconception you hold about positive test results and builds the natural-frequency reasoning that fixes it.";
+// absolute links for link previews (chat apps and email show the title, the description and a picture of the landing page)
 export const metadata: Metadata = {
-  title: "PosiTrue: what does a positive test really mean?",
-  description: "Predict, count, explain: an interactive lesson that finds which misconception you hold about positive test results and builds the natural-frequency reasoning that fixes it.",
+  metadataBase: new URL("https://boandme.github.io/positrue/"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "./", images: [{ url: "og.png", width: 1200, height: 630, alt: "The PosiTrue home page" }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["og.png"] },
 };
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
