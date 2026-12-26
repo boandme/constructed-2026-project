@@ -75,3 +75,14 @@ describe("a wrong idea is named only when the answer is closer to it than to the
     expect(diagnose(SCENARIOS.find((x) => x.key === "clinic")!, 0.88).key).toBe("inverse");
   });
 });
+
+describe("feedback wording", () => {
+  it("says 'matches' only for the exact value and 'close to' for a near one", () => {
+    const sc = SCENARIOS.find((x) => x.key === "screening")!;
+    expect(diagnose(sc, 0.9).feedback).toMatch(/^Your answer matches the test's sensitivity/);
+    expect(diagnose(sc, 0.85).feedback).toMatch(/^Your answer is close to the test's sensitivity/);
+    expect(diagnose(sc, 0.01).feedback).toMatch(/^Your answer is the base rate/);
+    expect(diagnose(sc, 0.02).feedback).toMatch(/^Your answer is close to the base rate/);
+  });
+});
+
