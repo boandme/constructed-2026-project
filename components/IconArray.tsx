@@ -4,7 +4,7 @@ export interface Freq { N: number; sick: number; well: number; tp: number; fn: n
 
 export const C = { tp: "#c1272d", fn: "#f2a7a9", fp: "#e0a020", tn: "#cfd3d8" };
 
-/** 1,000 people as dots. Sorted so groups are easy to count. */
+/** 1,000 people as dots. Sorted so groups are easy to count. People who have the condition but test negative get a red ring, so they stay apart from the grey dots for readers who see pink and grey as alike. */
 function Dots({ kinds, cols, onlyPositives, className, label }: { kinds: (keyof typeof C)[]; cols: number; onlyPositives: boolean; className: string; label: string }) {
   const rows = Math.ceil(kinds.length / cols);
   const s = 16;
@@ -12,7 +12,7 @@ function Dots({ kinds, cols, onlyPositives, className, label }: { kinds: (keyof 
     <svg viewBox={`0 0 ${cols * s} ${rows * s}`} className={className} role="img" aria-label={label}>
       {kinds.map((k, i) => {
         const dim = onlyPositives && (k === "fn" || k === "tn");
-        return <circle key={i} cx={(i % cols) * s + s / 2} cy={Math.floor(i / cols) * s + s / 2} r={s * 0.36} fill={C[k]} opacity={dim ? 0.3 : 1} />;
+        return <circle key={i} cx={(i % cols) * s + s / 2} cy={Math.floor(i / cols) * s + s / 2} r={k === "fn" ? s * 0.32 : s * 0.36} fill={C[k]} stroke={k === "fn" ? C.tp : undefined} strokeWidth={k === "fn" ? 2 : undefined} opacity={dim ? 0.3 : 1} />;
       })}
     </svg>
   );
@@ -40,7 +40,7 @@ export function Legend({ f }: { f: Freq }) {
     <ul className="grid gap-x-6 gap-y-1 text-[15px] sm:grid-cols-2">
       <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.tp }} />has it, tests positive: <strong className="tabular">{f.tp}</strong></li>
       <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.fp }} />doesn&apos;t have it, tests positive: <strong className="tabular">{f.fp}</strong></li>
-      <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.fn }} />has it, tests negative: <strong className="tabular">{f.fn}</strong></li>
+      <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.fn, boxShadow: `inset 0 0 0 2px ${C.tp}` }} />has it, tests negative: <strong className="tabular">{f.fn}</strong></li>
       <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: C.tn }} />doesn&apos;t have it, tests negative: <strong className="tabular">{f.tn}</strong></li>
     </ul>
   );
