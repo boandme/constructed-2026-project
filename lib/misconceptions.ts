@@ -20,7 +20,7 @@ export const SIGNATURES: Signature[] = [
     name: "Confusing sensitivity with the chance of having the condition",
     value: (p) => p.sens,
     feedback:
-      "Your answer matches the test's sensitivity: the chance of testing positive IF you have the condition. The question asks the reverse: the chance of having the condition IF you test positive. They are different groups of people.",
+      "Your answer is at or near the test's sensitivity, the chance of testing positive IF you have the condition. The question asks the reverse: the chance of having the condition IF you test positive. They are different groups of people.",
   },
   {
     key: "one-minus-fpr",
@@ -34,14 +34,14 @@ export const SIGNATURES: Signature[] = [
     name: "Forgetting to divide by all positives",
     value: (p) => p.prev * p.sens,
     feedback:
-      "Your answer is the share of EVERYONE who have the condition and test positive. The question is about the people who tested positive, so you need to divide by all positives, true and false.",
+      "Your answer is at or near the share of EVERYONE who have the condition and test positive. The question is about the people who tested positive, so you need to divide by all positives, true and false.",
   },
   {
     key: "base-rate",
     name: "Answering with the base rate",
     value: (p) => p.prev,
     feedback:
-      "Your answer is the base rate: how common the condition is before testing. A positive result should change that. Count how many of the positives are true positives.",
+      "Your answer is at or near the base rate, how common the condition is before testing. A positive result should change that. Count how many of the positives are true positives.",
   },
 ];
 
